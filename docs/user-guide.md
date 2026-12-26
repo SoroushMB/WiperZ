@@ -9,14 +9,33 @@
 
 You can switch between modes anytime under **Settings → Access Mode**.
 
+### Fixing Greyed-Out "Usage Access / App Usage Data" (Pixel & Android 13–17)
+
+When you sideload an APK directly (via browser, Files, or Downloads), Android's **Restricted Settings** lock greys out **Usage Access** (`Allow usage tracking`). This is a standard Android security rule—not a WiperZ bug:
+
+1. Open **Grant** on **Usage Access** and tap the greyed-out toggle once (on Android 14–17, this reveals the hidden menu option).
+2. Open **Settings → Apps → WiperZ** (or tap **Open App Info** inside WiperZ onboarding).
+3. Tap **⋮** (three-dot menu, top-right) → **Allow restricted settings**, then confirm with your fingerprint or PIN.
+4. Go back to **Usage Access** → **WiperZ** and turn the toggle **ON**.
+
+> **Tip:** Installing WiperZ via `adb install` bypasses Restricted Settings automatically.
+
 ## Setting Up Built-in Wireless Debugging (No Extra App Needed)
 
-1. Choose **Full (Shizuku)** in Onboarding or Settings.
-2. Tap **Developer Options** and enable **Wireless debugging** (requires Wi-Fi on Android 11+).
-3. Tap **Pair device with pairing code** inside Android's Wireless debugging screen.
-4. Return to WiperZ (or use split screen): the **Pair port** and **Connect port** auto-fill via mDNS (tap **Rescan Ports** if needed, or enter them manually).
-5. Enter the **6-digit code** and tap **Pair This Device**.
-6. Once paired, tap **Connect**. You only need to pair once per device; after a reboot, simply turn Wireless debugging back on and tap **Connect**.
+WiperZ includes its own loopback Wireless Debugging client—you do **not** need to install Shizuku separately.
+
+1. **Connect to Wi-Fi** (Android will not enable Wireless debugging over mobile data alone).
+2. **Enable Developer options** *(if you don't see it yet)*: open **Settings → About phone** and tap **Build number** 7 times, then confirm your PIN.
+3. In **WiperZ** (Onboarding or **Settings → Built-in Wireless Debugging**), tap **Developer Options**.
+4. Scroll to **Wireless debugging** and flip the switch **ON**. If prompted *"Allow wireless debugging on this network?"*, check **Always allow on this network** and tap **Allow**.
+5. **Tap the text "Wireless debugging"** (not just the switch) to open its sub-screen.
+6. **Keep both apps visible with Split Screen** *(recommended)*: swipe up slightly, tap the app icon above Settings → **Split top**, and pick **WiperZ** on the bottom. Closing the pairing popup cancels the code and rotates the port.
+7. Under **IP address & Port** on the Wireless debugging screen, note the 5-digit number after the colon (`:`)—that is your **Connect port** (e.g., `192.168.1.42:37421` → `37421`).
+8. Tap **Pair device with pairing code** to show the 6-digit code and its **different** 5-digit **Pair port**.
+9. In WiperZ, check the auto-filled **Pair port** (or tap **Rescan Ports** / type it manually), enter the **6-digit code**, and tap **Pair This Device**.
+10. Once WiperZ says *Paired! Now tap Connect*, confirm the **Connect port** from step 7 and tap **Connect**.
+
+> **After a reboot:** You do **not** need to pair again—just turn **Wireless debugging** back ON, verify the new **Connect port**, and tap **Connect**.
 
 > **Already using Shizuku or Sui?** You don't need to pair WiperZ separately—tap **Authorize** on the **External Shizuku / Sui (Optional)** card and WiperZ will route privileged actions through it automatically.
 

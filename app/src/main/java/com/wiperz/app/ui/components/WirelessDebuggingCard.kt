@@ -90,10 +90,47 @@ fun WirelessDebuggingCard(
 
             if (!adbState.connected) {
                 Text(
-                    "No extra Shizuku app needed. Enable Developer options → Wireless debugging, then enter the pairing code once (or tap Connect if already paired).",
+                    "Built right into WiperZ — no separate Shizuku app needed. Follow these steps once:",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        "1. Turn on Wi-Fi (Wireless debugging won't start on mobile data).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        "2. Unlock Developer options (only if hidden): Settings → About phone → tap Build number 7 times.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        "3. Tap Developer Options below → toggle Wireless debugging ON (allow this network).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        "4. Tap the words \"Wireless debugging\" (not just the switch) to open its settings screen.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        "5. Put Settings and WiperZ in Split Screen so the pairing popup stays open (closing it cancels the code and changes the port).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        "6. Tap \"Pair device with pairing code\", enter its 5-digit Pair port + 6-digit code below, and tap Pair This Device. (Ports auto-fill when mDNS works; tap Rescan Ports if needed.)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        "7. Enter the separate 5-digit Connect port shown under \"IP address & Port\" on the Wireless debugging screen, then tap Connect. After a reboot, just re-enable Wireless debugging and tap Connect.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {

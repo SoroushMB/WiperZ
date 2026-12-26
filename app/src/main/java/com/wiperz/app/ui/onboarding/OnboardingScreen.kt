@@ -33,6 +33,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -62,6 +64,18 @@ fun OnboardingScreen(
     val context = LocalContext.current
     var step by remember { mutableIntStateOf(0) }
     var chosenMode by remember { mutableStateOf(AccessMode.NORMAL) }
+    var resumeTick by remember { mutableIntStateOf(0) }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        resumeTick += 1
+    }
+
+    val hasAllFiles = remember(resumeTick) {
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager()
+    }
+    val hasUsage = remember(resumeTick) {
+        AppInventoryProvider.hasUsageStatsPermission(context)
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -95,7 +109,26 @@ fun OnboardingScreen(
                     },
                     onOpenUsageAccess = {
                         runCatching {
-                            context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                            context.startActivity(
+                                Intent(
+                                    Settings.ACTION_USAGE_ACCESS_SETTINGS,
+                                    Uri.parse("package:${context.packageName}"),
+                                ),
+                            )
+                        }.onFailure {
+                            runCatching {
+                                context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                            }
+                        }
+                    },
+                    onOpenAppInfo = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(
+                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.parse("package:${context.packageName}"),
+                                ),
+                            )
                         }
                     },
                     onRefreshShizuku = onRefreshShizuku,
@@ -112,9 +145,8 @@ fun OnboardingScreen(
                             )
                         }
                     },
-                    hasAllFiles = Build.VERSION.SDK_INT < Build.VERSION_CODES.R ||
-                        Environment.isExternalStorageManager(),
-                    hasUsage = AppInventoryProvider.hasUsageStatsPermission(context),
+                    hasAllFiles = hasAllFiles,
+                    hasUsage = hasUsage,
                     onBack = { step = 1 },
                     onFinish = { onFinish(chosenMode) },
                 )
@@ -296,6 +328,7 @@ private fun PermissionSetupStep(
     hasUsage: Boolean,
     onOpenAllFiles: () -> Unit,
     onOpenUsageAccess: () -> Unit,
+    onOpenAppInfo: () -> Unit,
     onRefreshShizuku: () -> Unit,
     onRequestShizuku: () -> Unit,
     onStartAdbDiscovery: () -> Unit,
@@ -337,6 +370,29 @@ private fun PermissionSetupStep(
             actionLabel = if (hasUsage) "Granted" else "Grant",
             onAction = onOpenUsageAccess,
         )
+
+        if (!hasUsage && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ExpressiveOledCard(borderColor = WiperZAmber.copy(alpha = 0.4f)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Toggle greyed out on Pixel / Android 13–17?",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = WiperZAmber,
+                    )
+                    Text(
+                        "Android restricts special permissions for sideloaded APKs:\n" +
+                            "1. Tap Grant above and try tapping the greyed-out toggle once (this unlocks the hidden menu option).\n" +
+                            "2. Tap App Info below → tap ⋮ (top-right) → Allow restricted settings → confirm PIN/fingerprint.\n" +
+                            "3. Return here and tap Grant again to enable Usage Access.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedButton(onClick = onOpenAppInfo) {
+                        Text("Open App Info")
+                    }
+                }
+            }
+        }
 
         if (mode == AccessMode.FULL_SHIZUKU) {
             WirelessDebuggingCard(
