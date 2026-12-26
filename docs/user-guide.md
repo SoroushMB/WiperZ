@@ -27,7 +27,7 @@ WiperZ includes its own loopback Wireless Debugging client—you do **not** need
 ### Method 1: Pair via Notification (Recommended — No Split Screen)
 1. **Connect to Wi-Fi** (Wireless debugging requires Wi-Fi).
 2. **Enable Developer options** *(if hidden)*: **Settings → About phone → tap Build number 7 times**.
-3. In WiperZ (Onboarding or **Settings → Built-in Wireless Debugging**), tap **Pair via Notification (Recommended)**. Grant **Notifications** and (on Android 17+) **Local Network** when prompted.
+3. In WiperZ (Onboarding or **Settings → Built-in Wireless Debugging**), tap **Pair via Notification**. Grant **Notifications** and (on Android 17+) **Local Network** when prompted.
 4. WiperZ posts a persistent **WiperZ Pairing** notification and opens **Developer options**.
 5. Flip **Wireless debugging ON** (check *Always allow on this network* if asked), then **tap the words "Wireless debugging"**.
 6. Tap **Pair device with pairing code**. **Leave the popup open.**
@@ -42,17 +42,32 @@ If mDNS auto-detection is blocked by your network:
 > **After a reboot:** You do **not** need to pair again—just turn **Wireless debugging** back ON, verify the new **Connect port**, and tap **Connect**.
 
 ### Using WiperZ With a VPN
-- Normal scanning, cleaning, Analyze, and Apps never use the network and are unaffected by VPNs.
-- Pairing and connecting target loopback (`127.0.0.1`), bypassing normal VPN tunnels.
-- For mDNS port auto-detection, WiperZ automatically binds `NsdManager` directly to the underlying non-VPN **Wi-Fi `Network`** (Android 14+) and holds a `MulticastLock` while discovering.
-- If a strict lockdown VPN still drops mDNS, simply reply with **`<port> <code>`** (for example, `41235 123456` or `41235:123456`) right inside the **WiperZ Pairing** notification—no split screen and no need to disable your VPN.
+- **Normal mode features** (scanning, Clean, Analyze, Apps, History) never touch the network and are completely unaffected by VPNs.
+- **Pairing & connecting** target loopback (`127.0.0.1`), which stays on Android's `lo` interface and bypasses normal VPN tunnels.
+- **mDNS port auto-detection** is protected by two automatic layers in WiperZ:
+  1. Holds a non-reference-counted `WifiManager.MulticastLock` so Wi-Fi chips don't drop multicast (`224.0.0.251:5353`) packets.
+  2. On Android 14+ (API 34+), binds `NsdManager.discoverServices()` directly to the underlying non-VPN **Wi-Fi `Network`** (`NET_CAPABILITY_NOT_VPN`) so full-tunnel VPNs don't swallow `_adb-tls-*` packets.
+- **If a strict lockdown VPN still drops mDNS** *(no pairing port auto-detected)*:
+  - Reply with **`<port> <code>`** (for example, `41235 123456` or `41235:123456`) right inside the **WiperZ Pairing** notification—still zero split screen and no need to disable your VPN.
+  - Or enable **Allow LAN / Local network bypass** (or exclude **WiperZ** via split tunneling) in your VPN app.
+  - Or pause the VPN for ~10 seconds during the one-time pairing, then turn it right back on.
+- **Known OS limitation:** If a VPN uses aggressive firewall rules that prevent Android itself from keeping **Wireless debugging** toggled ON, no unrooted app can override that system restriction—pause the VPN briefly while turning Wireless debugging on.
+
+### Quick Troubleshooting
+| Symptom | Fix |
+| --- | --- |
+| **Usage Access / App Usage Data** toggle is greyed out | Tap the greyed-out toggle once, open **App Info → ⋮ → Allow restricted settings**, confirm PIN/fingerprint, then enable Usage Access. *(Or install via `adb install`.)* |
+| Android 17 **"Choose a device to connect"** dialog | Grant **Local Network** when tapping **Pair via Notification** or **Auto-Detect Ports** so WiperZ can discover ports cleanly in one step. |
+| Pairing fails after switching apps | Use **Pair via Notification**—closing the pairing popup cancels the 6-digit code and rotates the pairing port. |
+| Disconnected after rebooting the phone | No re-pairing needed: re-enable **Wireless debugging**, check the new **Connect port**, and tap **Connect**. |
+| Active VPN hides the pairing/connect port | Look for the amber VPN tip in WiperZ and reply **`<port> <code>`** in the notification, or allow LAN bypass in your VPN app. |
 
 > **Already using Shizuku or Sui?** You don't need to pair WiperZ separately—tap **Authorize** on the **External Shizuku / Sui (Optional)** card and WiperZ will route privileged actions through it automatically.
 
 ## Everyday Workflows
 
 - **Clean safely (Dry-run ON by default):** Tap **Scan**, review categorized candidates, tap **Protect** on anything you want whitelisted, and tap **Run Preview** to verify exact paths and skipped items without deleting anything. Toggle **Dry-run preview** OFF only when you're ready to delete.
-- **Analyze storage:** Use the **Folders / Large / Duplicates** button group. Drill into folders to inspect proportional bars, or run **Duplicates** to detect identical files using two-stage BLAKE3 hashing.
+- **Analyze storage:** Use the **Folders / Large / Duplicates** filter chips. Drill into folders to inspect proportional bars, or run **Duplicates** to detect identical files using two-stage BLAKE3 hashing.
 - **Manage User & System Apps:** Filter by **User**, **System**, or **All**. Check risk badges:
   - **Safe:** user-installed app.
   - **Caution:** non-critical pre-installed system app (removable for the current user via `pm uninstall --user 0`).

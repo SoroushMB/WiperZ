@@ -16,7 +16,7 @@ Android cleaners are notoriously bloated with ads, trackers, fake "RAM boost" gi
 - **Zero ads, zero analytics, zero external network requests.**
 - **Dry-run preview ON by default:** see exact paths, sizes, and guardrail skips before anything is removed.
 - **Full transparency over User & System apps:** risky/critical OS packages carry explicit badges and require double confirmation; uninstalled system apps stay restorable from **History** (`cmd package install-existing <pkg>`).
-- **Standalone privileged mode:** WiperZ includes its own built-in **Wireless Debugging (ADB over TLS/SPAKE2)** pairing & connection client—no separate Shizuku manager app required—while still automatically supporting an external **Shizuku / Sui** installation if present.
+- **Standalone privileged mode:** WiperZ includes its own built-in **Wireless Debugging (ADB over TLS/SPAKE2)** client with **inline notification pairing (`RemoteInput`, no split screen required)** and **VPN-resilient Wi-Fi mDNS bypass**—no separate Shizuku manager app required—while still automatically supporting an external **Shizuku / Sui** installation if present.
 
 ## Screenshots & Visual Identity
 
@@ -39,16 +39,16 @@ On first launch (and anytime in **Settings → Access Mode**), WiperZ prompts yo
 | Optimize (`pm trim-caches`, `bg-dexopt-job`, `compile`, `force-stop`) | Guided shortcuts | ✅ Direct validated UID 2000 `shell` execution |
 | Whitelist, Dry-run preview, Biometric Lock & JSON history export | ✅ | ✅ |
 
-> **Privacy note on permissions:** Android 11+ Wireless Debugging uses `INTERNET`, `ACCESS_WIFI_STATE`, and `CHANGE_WIFI_MULTICAST_STATE` solely for local mDNS port discovery (`_adb-tls-pairing._tcp` / `_adb-tls-connect._tcp`) and loopback (`127.0.0.1`) pairing. WiperZ makes **no** external network calls.
+> **Privacy note on permissions:** Android 11+ Wireless Debugging uses `INTERNET`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE`, and (on Android 17 / API 37+) `ACCESS_LOCAL_NETWORK` solely for local mDNS port discovery (`_adb-tls-pairing._tcp` / `_adb-tls-connect._tcp`) and loopback (`127.0.0.1`) pairing. On Android 14+, discovery binds directly to the underlying non-VPN Wi-Fi interface with a `MulticastLock` so full-tunnel VPNs don't drop mDNS packets. WiperZ makes **no** external network calls.
 
 ## Built Features (Mole → Android)
 
 | Screen | Purpose |
 | --- | --- |
-| **Onboarding** | Welcome, **Normal vs. Full Mode** picker, dynamic permission checklist, and built-in Wireless Debugging pairing |
+| **Onboarding** | Welcome, **Normal vs. Full Control** picker, dynamic permission checklist (with Android 13–17 Restricted Settings guide), and built-in **Pair via Notification** setup |
 | **Status** | Storage gauge (`LinearWavyProgressIndicator`), RAM, battery/temp, thermal state, uptime, quick `SplitButtonLayout`, and tool shortcuts |
-| **Clean** | Categorized junk/thumbnails/empty-dirs/orphan-data scanner, persistent whitelist action, **Dry-run toggle (ON by default)**, and floating execute dock |
-| **Analyze** | `ButtonGroup` switcher for **Folders** drill-down, **Large Files**, and **Duplicates** (two-stage streaming BLAKE3) |
+| **Clean** | Categorized junk/thumbnails/empty-dirs/orphan-data scanner (protects standard Android dirs), persistent whitelist action, **Dry-run toggle (ON by default)**, and floating execute dock |
+| **Analyze** | `FilterChip` switcher for **Folders** drill-down (auto-loaded on open), **Large Files**, and **Duplicates** (two-stage streaming BLAKE3) |
 | **Apps** | **User / System / All** tabs, search, multi-ABI bloat badge, per-app actions, batch uninstall, and double-confirmation dialog for `Critical` OS packages |
 | **Purge** | Configurable age threshold slider and dev/build artifact presets (`node_modules`, `target`, `.gradle`, `build`, `__pycache__`, etc.) |
 | **Installers** | Finds `.apk`, `.apkm`, `.xapk`, and `.apks` files and compares `versionCode` against installed apps |
@@ -84,7 +84,7 @@ WiperZ/
 │           ├── core/      # DeviceStatsProvider, AppInventoryProvider, ScanForegroundService
 │           ├── data/      # UserPrefs (DataStore)
 │           ├── security/  # BiometricGate
-│           ├── shizuku/   # BuiltInAdbBackend, ShizukuManager, WiperZUserService
+│           ├── shizuku/   # BuiltInAdbBackend, WirelessPairingService, ShizukuManager, WiperZUserService
 │           ├── theme/     # OledColorScheme, GoogleSansFlexTypography, WiperZTheme
 │           └── ui/        # Onboarding, Status, Clean, Analyze, Apps, Purge, Installers, Optimize, History, Settings
 ├── scripts/
@@ -123,7 +123,7 @@ All fonts and licenses are committed directly into the repository so builds are 
 
 - [Architecture](docs/architecture.md) — System diagram, Rust ↔ Kotlin UniFFI boundary, dual privileged backend, and Android 17 hardening
 - [Design Decisions](docs/design-decisions.md) — Key engineering choices made along the way and alternatives rejected
-- [User Guide](docs/user-guide.md) — Setting up Normal Mode vs. built-in Wireless Debugging, safe cleaning, system app uninstall & restore
+- [User Guide](docs/user-guide.md) — Setting up Normal vs. Full Control, **Pair via Notification** (no split screen), **VPN usage**, **Restricted Settings** fix, and system app uninstall/restore
 - [Size Optimization](docs/size-optimization.md) — Exact APK byte breakdown from `86.7 MB` down to `9.7 MB` and what was intentionally kept
 - [Contributing](CONTRIBUTING.md) — How to report issues, propose features, add cleanup rules, and submit pull requests
 

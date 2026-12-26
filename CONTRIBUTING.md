@@ -40,6 +40,12 @@ cd ..
   $ANDROID_HOME/build-tools/37.0.0/zipalign -c -P 16 -v 4 \
     app/build/outputs/apk/release/app-arm64-v8a-release-unsigned.apk
   ```
+- **Android 17 (`ACCESS_LOCAL_NETWORK`) & VPN notes:**
+  - Never trigger `NsdManager.discoverServices()` eagerly on screen entry without checking `ACCESS_LOCAL_NETWORK` on API 37+.
+  - Keep `NsdManager` discovery bound to the non-VPN `TRANSPORT_WIFI` `Network` (API 34+) and always release `WifiManager.MulticastLock` in `stopDiscovery()`.
+  - Keep `RemoteInput` `PendingIntent`s using `FLAG_MUTABLE` (required on Android 12–17), and preserve both `123456` and `<port> <code>` reply formats.
+  - Test UI changes with larger display/font scales (e.g., Pixel 7 default/enlarged font) so action buttons never clip or crush titles.
+  - Do not add blind loopback port scanners—use `NsdManager` + explicit `<port> <code>` fallback.
 
 ## Pull Request Checklist
 

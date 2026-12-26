@@ -39,3 +39,20 @@ This log records the major architectural and product choices made while building
 - **Rust stack unwinding (no `panic = "abort"`):** UniFFI relies on `catch_unwind` to surface unexpected Rust panics as catchable Kotlin exceptions rather than crashing the process.
 - **`useLegacyPackaging = false`:** Required for Android 17 / 16 KB direct APK mmap; keeps on-device installed storage smaller by avoiding duplicate extraction.
 - **License (`GPL-3.0-or-later`):** Matches upstream Mole and ensures forks remain open source.
+
+## 9. Inline `RemoteInput` Notification Pairing (No Split Screen)
+- **Problem:** Some devices don't support split screen (or users prefer not to use it), and closing Android's *"Pair device with pairing code"* popup cancels the code and rotates the pairing port.
+- **Decision:** Add `WirelessPairingService` posting a persistent `IMPORTANCE_HIGH` notification with an inline `RemoteInput` reply field and auto-connect logic, matching Shizuku's proven UX while keeping manual entry as a fallback.
+
+## 10. VPN-Resilient mDNS Discovery & `<port> <code>` Fallback
+- **Problem:** Full-tunnel VPNs without LAN bypass can drop multicast mDNS packets (`224.0.0.251:5353`), stalling port auto-detection even though `127.0.0.1` loopback pairing/connect still bypasses the VPN tunnel.
+- **Considered:** Blindly scanning all ~28k ephemeral loopback TCP ports vs. binding NSD to Wi-Fi + accepting `<port> <code>` inline.
+- **Decision:** Bind `NsdManager` directly to the underlying non-VPN `TRANSPORT_WIFI` `Network` (API 34+), hold a `WifiManager.MulticastLock`, detect `TRANSPORT_VPN` to display transparent UI guidance, and accept `<port> <code>` / `<port>:<code>` right inside the pairing notification when strict lockdown VPNs still block mDNS. Rejected blind port scanning (slow, noisy, unreliable).
+
+## 11. On-Demand `ACCESS_LOCAL_NETWORK` Discovery on Android 17 (API 37)
+- **Problem:** Real Pixel 7 (Android 17) testing revealed that eagerly calling `NsdManager.discoverServices()` twice upon opening **Grant permissions** without `ACCESS_LOCAL_NETWORK` triggered **two stacked system `"Choose a device to connect"` dialogs** directly over `All Files Access`.
+- **Decision:** Declare `android.permission.ACCESS_LOCAL_NETWORK` and defer mDNS discovery on API 37+ until the user explicitly taps **Auto-Detect Ports** or **Pair via Notification**.
+
+## 12. Real-Device Safety & Layout Hardening
+- **Standard empty-dir exclusion (`STANDARD_EMPTY_DIRS`):** Emulator testing showed `Download`, `Recordings`, and `Android/media` being listed as empty-dir candidates; added them and other standard Android top-level directories to the exclusion list in `rules.rs`.
+- **Responsive layout at Pixel display/font scales:** Real Pixel 7 testing surfaced text/button squeezing in `PermissionCard`, `External Shizuku`, `WirelessDebuggingCard`, `AppsScreen` header, and `AnalyzeScreen`'s `ButtonGroup`; fixed with stacked action rows, `Modifier.weight(1f)` + circular `FilledTonalIconButton`, and 3 always-visible `FilterChip`s (`Folders`, `Large`, `Duplicates`).
