@@ -18,6 +18,7 @@ import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -90,14 +91,25 @@ fun AnalyzeScreen(
         }
 
         item {
-            ButtonGroup(
-                overflowIndicator = { menuState ->
-                    ButtonGroupDefaults.OverflowIndicator(menuState = menuState)
-                },
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                clickableItem(onClick = { tab = 0; onAnalyzePath(currentPath) }, label = "Folders")
-                clickableItem(onClick = { tab = 1; onScanLargeFiles() }, label = "Large")
-                clickableItem(onClick = { tab = 2; onScanDuplicates() }, label = "Duplicates")
+                FilterChip(
+                    selected = tab == 0,
+                    onClick = { tab = 0; onAnalyzePath(currentPath) },
+                    label = { Text("Folders", maxLines = 1) },
+                )
+                FilterChip(
+                    selected = tab == 1,
+                    onClick = { tab = 1; onScanLargeFiles() },
+                    label = { Text("Large", maxLines = 1) },
+                )
+                FilterChip(
+                    selected = tab == 2,
+                    onClick = { tab = 2; onScanDuplicates() },
+                    label = { Text("Duplicates", maxLines = 1) },
+                )
             }
         }
 

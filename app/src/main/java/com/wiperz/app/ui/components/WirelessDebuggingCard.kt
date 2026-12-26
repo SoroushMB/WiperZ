@@ -1,7 +1,12 @@
 package com.wiperz.app.ui.components
 
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,6 +53,24 @@ fun WirelessDebuggingCard(
     var pairingCodeText by remember { mutableStateOf("") }
     var connectPortText by remember { mutableStateOf("") }
 
+    val localNetPermission = "android.permission.ACCESS_LOCAL_NETWORK"
+    val needsLocalNetPrompt = Build.VERSION.SDK_INT >= 37 &&
+        ContextCompat.checkSelfPermission(context, localNetPermission) != PackageManager.PERMISSION_GRANTED
+    val localNetLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) onStartDiscovery()
+    }
+    val triggerDiscovery = {
+        if (Build.VERSION.SDK_INT >= 37 &&
+            ContextCompat.checkSelfPermission(context, localNetPermission) != PackageManager.PERMISSION_GRANTED
+        ) {
+            localNetLauncher.launch(localNetPermission)
+        } else {
+            onStartDiscovery()
+        }
+    }
+
     LaunchedEffect(adbState.pairingPort) {
         adbState.pairingPort?.let { if (pairingPortText.isBlank()) pairingPortText = it.toString() }
     }
@@ -55,7 +78,10 @@ fun WirelessDebuggingCard(
         adbState.connectPort?.let { if (connectPortText.isBlank()) connectPortText = it.toString() }
     }
     DisposableEffect(Unit) {
-        onStartDiscovery()
+        // Avoid firing Android 17's stacked local-network device pickers before the user asks for auto-detection.
+        if (!needsLocalNetPrompt) {
+            onStartDiscovery()
+        }
         onDispose { onStopDiscovery() }
     }
 
@@ -132,13 +158,21 @@ fun WirelessDebuggingCard(
                     )
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = {
-                        runCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) }
-                    }) {
-                        Text("Developer Options")
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = {
+                            runCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("Open Developer Options", maxLines = 1)
                     }
-                    TextButton(onClick = onStartDiscovery) { Text("Rescan Ports") }
+                    FilledTonalButton(
+                        onClick = triggerDiscovery,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(if (needsLocalNetPrompt) "Auto-Detect Ports" else "Rescan Ports", maxLines = 1)
+                    }
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {

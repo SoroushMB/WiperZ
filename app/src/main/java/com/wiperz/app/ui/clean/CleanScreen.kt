@@ -77,10 +77,10 @@ fun CleanScreen(
                 Spacer(Modifier.height(14.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text("Clean", style = MaterialTheme.typography.headlineLarge)
                         Text(
                             if (dryRun) "Dry-run ON · Preview only, zero deletions" else "Live mode · Deletes selected items",

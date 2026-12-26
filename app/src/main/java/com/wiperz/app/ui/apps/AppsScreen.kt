@@ -22,6 +22,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
@@ -96,10 +97,10 @@ fun AppsScreen(
                 Spacer(Modifier.height(14.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text("Apps", style = MaterialTheme.typography.headlineLarge)
                         Text(
                             if (mode == AccessMode.FULL_SHIZUKU) {
@@ -111,8 +112,8 @@ fun AppsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    FilledTonalButton(onClick = onRefresh, enabled = !isBusy) {
-                        Icon(WiperZIcons.Refresh, contentDescription = null)
+                    FilledTonalIconButton(onClick = onRefresh, enabled = !isBusy) {
+                        Icon(WiperZIcons.Refresh, contentDescription = "Refresh apps")
                     }
                 }
             }

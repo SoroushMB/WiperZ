@@ -421,24 +421,32 @@ private fun PermissionSetupStep(
             ExpressiveOledCard(
                 borderColor = if (ready) WiperZEmerald.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant,
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("External Shizuku / Sui (Optional)", style = MaterialTheme.typography.titleMedium)
-                        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    if (shizukuStatus == ShizukuStatus.NotInstalled) {
-                        TextButton(onClick = onOpenShizukuRepo) { Text("Shizuku") }
-                    } else if (!ready) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = onRefreshShizuku) { Text("Check") }
-                            FilledTonalButton(onClick = onRequestShizuku) { Text("Authorize") }
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("External Shizuku / Sui (Optional)", style = MaterialTheme.typography.titleMedium)
+                            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                    } else {
-                        Icon(WiperZIcons.CheckCircle, contentDescription = null, tint = WiperZEmerald)
+                        if (ready) {
+                            Icon(WiperZIcons.CheckCircle, contentDescription = null, tint = WiperZEmerald)
+                        }
+                    }
+                    if (!ready) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        ) {
+                            if (shizukuStatus == ShizukuStatus.NotInstalled) {
+                                OutlinedButton(onClick = onOpenShizukuRepo) { Text("Get Shizuku") }
+                            } else {
+                                OutlinedButton(onClick = onRefreshShizuku) { Text("Check") }
+                                FilledTonalButton(onClick = onRequestShizuku) { Text("Authorize") }
+                            }
+                        }
                     }
                 }
             }
@@ -479,22 +487,26 @@ private fun PermissionCard(
     ExpressiveOledCard(
         borderColor = if (granted) WiperZEmerald.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Icon(
-                imageVector = if (granted) WiperZIcons.CheckCircle else WiperZIcons.FolderOpen,
-                contentDescription = null,
-                tint = if (granted) WiperZEmerald else MaterialTheme.colorScheme.primary,
-            )
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(
+                    imageVector = if (granted) WiperZIcons.CheckCircle else WiperZIcons.FolderOpen,
+                    contentDescription = null,
+                    tint = if (granted) WiperZEmerald else MaterialTheme.colorScheme.primary,
+                )
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
-            FilledTonalButton(onClick = onAction, enabled = !granted) {
-                Text(actionLabel)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                FilledTonalButton(onClick = onAction, enabled = !granted) {
+                    Text(actionLabel)
+                }
             }
         }
     }
