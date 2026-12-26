@@ -167,6 +167,13 @@ fun WirelessDebuggingCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (adbState.vpnActive) {
+                    Text(
+                        "VPN detected: WiperZ binds mDNS discovery directly to your Wi-Fi interface. If a strict VPN still blocks auto-detection, reply '<port> <code>' (e.g. 41235 123456) in the notification — pairing & connect always use loopback (127.0.0.1).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = WiperZAmber,
+                    )
+                }
                 Button(
                     onClick = launchNotificationPairing,
                     modifier = Modifier.fillMaxWidth(),

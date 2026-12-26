@@ -41,6 +41,12 @@ If mDNS auto-detection is blocked by your network:
 
 > **After a reboot:** You do **not** need to pair again—just turn **Wireless debugging** back ON, verify the new **Connect port**, and tap **Connect**.
 
+### Using WiperZ With a VPN
+- Normal scanning, cleaning, Analyze, and Apps never use the network and are unaffected by VPNs.
+- Pairing and connecting target loopback (`127.0.0.1`), bypassing normal VPN tunnels.
+- For mDNS port auto-detection, WiperZ automatically binds `NsdManager` directly to the underlying non-VPN **Wi-Fi `Network`** (Android 14+) and holds a `MulticastLock` while discovering.
+- If a strict lockdown VPN still drops mDNS, simply reply with **`<port> <code>`** (for example, `41235 123456` or `41235:123456`) right inside the **WiperZ Pairing** notification—no split screen and no need to disable your VPN.
+
 > **Already using Shizuku or Sui?** You don't need to pair WiperZ separately—tap **Authorize** on the **External Shizuku / Sui (Optional)** card and WiperZ will route privileged actions through it automatically.
 
 ## Everyday Workflows

@@ -1,10 +1,16 @@
 package com.wiperz.app.shizuku
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
+import androidx.core.content.ContextCompat
 import io.github.muntashirakon.adb.AbsAdbConnectionManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +40,7 @@ data class BuiltInAdbState(
     val busy: Boolean = false,
     val statusMessage: String = "Not paired yet",
     val hasPairedKey: Boolean = false,
+    val vpnActive: Boolean = false,
 )
 
 private class WiperZAdbConnectionManager(context: Context) : AbsAdbConnectionManager() {
@@ -104,6 +111,9 @@ class BuiltInAdbBackend(private val context: Context) {
 
     private var pairingListener: NsdManager.DiscoveryListener? = null
     private var connectListener: NsdManager.DiscoveryListener? = null
+    private var wifiCallback: ConnectivityManager.NetworkCallback? = null
+    private var multicastLock: WifiManager.MulticastLock? = null
+    private val infoCallbacks = mutableListOf<Any>()
 
     private fun ensureManager(): WiperZAdbConnectionManager {
         return manager ?: synchronized(this) {
@@ -116,38 +126,120 @@ class BuiltInAdbBackend(private val context: Context) {
 
     fun isConnected(): Boolean = runCatching { manager?.isConnected == true }.getOrDefault(false)
 
+    fun isVpnActive(): Boolean {
+        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return false
+        return cm.allNetworks.any { net ->
+            cm.getNetworkCapabilities(net)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+        }
+    }
+
     fun startDiscovery() {
         val nsd = context.getSystemService(NsdManager::class.java) ?: return
         stopDiscovery()
-        pairingListener = makeDiscoveryListener(nsd, "_adb-tls-pairing._tcp.") { host, port ->
+        val vpnOn = isVpnActive()
+        _state.value = _state.value.copy(vpnActive = vpnOn)
+
+        // Acquire non-ref-counted MulticastLock so Wi-Fi hardware won't drop mDNS (224.0.0.251).
+        runCatching {
+            val wm = context.applicationContext.getSystemService(WifiManager::class.java)
+            multicastLock = wm?.createMulticastLock("wiperz_mdns")?.apply {
+                setReferenceCounted(false)
+                acquire()
+            }
+        }
+
+        // Bind NSD discovery directly to the physical non-VPN Wi-Fi Network when available
+        // so full-tunnel VPNs don't swallow _adb-tls-* mDNS packets.
+        val cm = context.getSystemService(ConnectivityManager::class.java)
+        val existingWifi = cm?.allNetworks?.firstOrNull { net ->
+            val caps = cm.getNetworkCapabilities(net)
+            caps != null &&
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
+                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+        }
+        startNsdOnNetwork(nsd, existingWifi)
+
+        if (existingWifi == null && cm != null) {
+            val req = NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+                .build()
+            val cb = object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) {
+                    _state.value = _state.value.copy(vpnActive = isVpnActive())
+                    restartNsdOnly(nsd, network)
+                }
+            }
+            wifiCallback = cb
+            runCatching { cm.registerNetworkCallback(req, cb) }
+        }
+    }
+
+    private fun startNsdOnNetwork(nsd: NsdManager, wifiNetwork: Network?) {
+        val executor = ContextCompat.getMainExecutor(context)
+        pairingListener = makeDiscoveryListener(nsd, "_adb-tls-pairing._tcp.", wifiNetwork) { host, port ->
             _state.value = _state.value.copy(
                 host = host,
                 pairingPort = port,
+                vpnActive = isVpnActive(),
                 statusMessage = "Pairing port detected ($port)",
             )
         }
-        connectListener = makeDiscoveryListener(nsd, "_adb-tls-connect._tcp.") { host, port ->
+        connectListener = makeDiscoveryListener(nsd, "_adb-tls-connect._tcp.", wifiNetwork) { host, port ->
             _state.value = _state.value.copy(
                 host = host,
                 connectPort = port,
+                vpnActive = isVpnActive(),
                 statusMessage = if (_state.value.connected) "Connected" else "Connect port detected ($port)",
             )
         }
-        runCatching { nsd.discoverServices("_adb-tls-pairing._tcp.", NsdManager.PROTOCOL_DNS_SD, pairingListener) }
-        runCatching { nsd.discoverServices("_adb-tls-connect._tcp.", NsdManager.PROTOCOL_DNS_SD, connectListener) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && wifiNetwork != null) {
+            runCatching { nsd.discoverServices("_adb-tls-pairing._tcp.", NsdManager.PROTOCOL_DNS_SD, wifiNetwork, executor, pairingListener!!) }
+            runCatching { nsd.discoverServices("_adb-tls-connect._tcp.", NsdManager.PROTOCOL_DNS_SD, wifiNetwork, executor, connectListener!!) }
+        } else {
+            runCatching { nsd.discoverServices("_adb-tls-pairing._tcp.", NsdManager.PROTOCOL_DNS_SD, pairingListener) }
+            runCatching { nsd.discoverServices("_adb-tls-connect._tcp.", NsdManager.PROTOCOL_DNS_SD, connectListener) }
+        }
     }
 
-    fun stopDiscovery() {
-        val nsd = context.getSystemService(NsdManager::class.java) ?: return
+    private fun restartNsdOnly(nsd: NsdManager, wifiNetwork: Network?) {
+        stopNsdListeners(nsd)
+        startNsdOnNetwork(nsd, wifiNetwork)
+    }
+
+    private fun stopNsdListeners(nsd: NsdManager) {
         pairingListener?.let { runCatching { nsd.stopServiceDiscovery(it) } }
         connectListener?.let { runCatching { nsd.stopServiceDiscovery(it) } }
         pairingListener = null
         connectListener = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            for (cb in infoCallbacks) {
+                runCatching { nsd.unregisterServiceInfoCallback(cb as NsdManager.ServiceInfoCallback) }
+            }
+        }
+        infoCallbacks.clear()
+    }
+
+    fun stopDiscovery() {
+        val nsd = context.getSystemService(NsdManager::class.java)
+        if (nsd != null) {
+            stopNsdListeners(nsd)
+        }
+        wifiCallback?.let { cb ->
+            val cm = context.getSystemService(ConnectivityManager::class.java)
+            runCatching { cm?.unregisterNetworkCallback(cb) }
+        }
+        wifiCallback = null
+        runCatching {
+            if (multicastLock?.isHeld == true) multicastLock?.release()
+        }
+        multicastLock = null
     }
 
     private fun makeDiscoveryListener(
         nsd: NsdManager,
         serviceType: String,
+        @Suppress("UNUSED_PARAMETER") wifiNetwork: Network?,
         onFound: (host: String, port: Int) -> Unit,
     ): NsdManager.DiscoveryListener = object : NsdManager.DiscoveryListener {
         override fun onStartDiscoveryFailed(type: String?, errorCode: Int) {}
@@ -158,22 +250,39 @@ class BuiltInAdbBackend(private val context: Context) {
         override fun onServiceFound(serviceInfo: NsdServiceInfo?) {
             val info = serviceInfo ?: return
             if (info.serviceType?.contains(serviceType.trimEnd('.')) != true) return
-            @Suppress("DEPRECATION")
-            runCatching {
-                nsd.resolveService(
-                    info,
-                    object : NsdManager.ResolveListener {
-                        override fun onResolveFailed(si: NsdServiceInfo?, code: Int) {}
-                        override fun onServiceResolved(resolved: NsdServiceInfo?) {
-                            val r = resolved ?: return
-                            val port = r.port
-                            if (port > 0) {
-                                // Always target loopback for on-device Wireless Debugging safety.
-                                onFound("127.0.0.1", port)
-                            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                val cb = object : NsdManager.ServiceInfoCallback {
+                    override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) {}
+                    override fun onServiceUpdated(serviceInfo: NsdServiceInfo) {
+                        val port = serviceInfo.port
+                        if (port > 0) {
+                            onFound("127.0.0.1", port)
                         }
-                    },
-                )
+                    }
+                    override fun onServiceLost() {}
+                    override fun onServiceInfoCallbackUnregistered() {}
+                }
+                infoCallbacks.add(cb)
+                runCatching {
+                    nsd.registerServiceInfoCallback(info, ContextCompat.getMainExecutor(context), cb)
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                runCatching {
+                    nsd.resolveService(
+                        info,
+                        object : NsdManager.ResolveListener {
+                            override fun onResolveFailed(si: NsdServiceInfo?, code: Int) {}
+                            override fun onServiceResolved(resolved: NsdServiceInfo?) {
+                                val r = resolved ?: return
+                                if (r.port > 0) {
+                                    // Always target loopback for on-device Wireless Debugging safety.
+                                    onFound("127.0.0.1", r.port)
+                                }
+                            }
+                        },
+                    )
+                }
             }
         }
     }

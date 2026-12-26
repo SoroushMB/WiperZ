@@ -53,37 +53,44 @@ class WirelessPairingService : Service() {
                 observeAdbState()
             }
             ACTION_SUBMIT_CODE -> {
-                val input = RemoteInput.getResultsFromIntent(intent)
+                val raw = RemoteInput.getResultsFromIntent(intent)
                     ?.getCharSequence(KEY_PAIRING_CODE)
                     ?.toString()
-                    ?.filter(Char::isDigit)
+                    ?.trim()
                     .orEmpty()
-                val port = latestPairingPort ?: app.shizuku.adbState.value.pairingPort
+                val tokens = raw.split(Regex("[:\\s,/]+")).filter { it.isNotBlank() }
+                // Accept either "123456" (uses auto-detected port) OR "41235 123456" / "41235:123456"
+                // (works even when a strict lockdown VPN blocks mDNS completely).
+                val (parsedPort, parsedCode) = if (tokens.size >= 2) {
+                    tokens[0].toIntOrNull() to tokens[1].filter(Char::isDigit)
+                } else {
+                    (latestPairingPort ?: app.shizuku.adbState.value.pairingPort) to raw.filter(Char::isDigit)
+                }
                 when {
-                    input.length != 6 -> {
-                        lastMessage = "Please enter exactly 6 digits (got ${input.length})."
+                    parsedCode.length != 6 -> {
+                        lastMessage = "Enter 6 digits (or '<port> <code>', e.g. 41235 123456)."
                         notifyUpdate(buildNotification(lastMessage, allowReply = true))
                     }
-                    port == null -> {
-                        lastMessage = "Pairing port not detected yet. Keep the pairing popup open and try again."
+                    parsedPort == null || parsedPort !in 1..65535 -> {
+                        lastMessage = "Port not auto-detected yet (VPN may block mDNS). Reply with '<port> <code>' (e.g. 41235 $parsedCode)."
                         notifyUpdate(buildNotification(lastMessage, allowReply = true))
                     }
                     else -> {
-                        lastMessage = "Pairing on port $port…"
+                        lastMessage = "Pairing on 127.0.0.1:$parsedPort…"
                         notifyUpdate(buildNotification(lastMessage, allowReply = false))
                         scope.launch {
-                            val res = app.shizuku.builtInAdb.pair(port, input)
+                            val res = app.shizuku.builtInAdb.pair(parsedPort, parsedCode)
                             if (res.ok) {
                                 pendingAutoConnect = true
                                 val cPort = latestConnectPort ?: app.shizuku.adbState.value.connectPort
                                 if (cPort != null) {
                                     connectAndFinish(cPort)
                                 } else {
-                                    lastMessage = "Paired! Waiting for connect port…"
+                                    lastMessage = "Paired! Waiting for connect port (or enter it inside WiperZ)."
                                     notifyUpdate(buildNotification(lastMessage, allowReply = false))
                                 }
                             } else {
-                                lastMessage = "${res.message} — try again with the current code."
+                                lastMessage = "${res.message} — try again with the current code (or '<port> <code>')."
                                 notifyUpdate(buildNotification(lastMessage, allowReply = true))
                             }
                         }
@@ -113,10 +120,10 @@ class WirelessPairingService : Service() {
                     return@collectLatest
                 }
                 if (!st.busy && !pendingAutoConnect) {
-                    val text = if (st.pairingPort != null) {
-                        "Pairing service found (port ${st.pairingPort}). Tap \"Enter code\" below."
-                    } else {
-                        lastMessage
+                    val text = when {
+                        st.pairingPort != null -> "Pairing port ${st.pairingPort} detected. Tap \"Enter code\" and enter the 6 digits."
+                        st.vpnActive -> "VPN active — Wi-Fi mDNS bypass enabled. If no port appears, reply '<port> <code>' (e.g. 41235 123456)."
+                        else -> lastMessage
                     }
                     notifyUpdate(buildNotification(text, allowReply = true))
                 }
@@ -194,7 +201,7 @@ class WirelessPairingService : Service() {
 
         if (allowReply) {
             val remoteInput = RemoteInput.Builder(KEY_PAIRING_CODE)
-                .setLabel("6-digit pairing code")
+                .setLabel("6-digit code (or port code)")
                 .build()
             val replyFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
