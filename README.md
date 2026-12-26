@@ -3,6 +3,7 @@
   <h1>WiperZ</h1>
   <p><strong>Open-source deep cleaner, disk analyzer, app manager & optimizer for Android — powered by Rust.</strong></p>
   <p>
+    <a href="https://soroushmb.github.io/WiperZ/"><strong>Website &amp; Downloads</strong></a> ·
     Material 3 Expressive · Pure OLED Black (<code>#000000</code>) · Embedded Google Sans Flex · Android 17 Ready · Standalone Wireless Debugging · GPL-3.0-or-later
   </p>
 </div>
