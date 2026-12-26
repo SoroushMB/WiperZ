@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">WiperZ</string>
+    <string name="scan_channel_name">WiperZ Operations</string>
+    <string name="scan_channel_desc">Shows progress and cancel controls for long-running scans and cleanups.</string>
+</resources>
