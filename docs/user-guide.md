@@ -27,7 +27,7 @@ WiperZ includes its own loopback Wireless Debugging client—you do **not** need
 ### Method 1: Pair via Notification (Recommended — No Split Screen)
 1. **Connect to Wi-Fi** (Wireless debugging requires Wi-Fi).
 2. **Enable Developer options** *(if hidden)*: **Settings → About phone → tap Build number 7 times**.
-3. In WiperZ (Onboarding or **Settings → Built-in Wireless Debugging**), tap **Pair via Notification**. Grant **Notifications** and (on Android 17+) **Local Network** when prompted.
+3. In WiperZ (Onboarding or **Settings → Wireless Debugging**), tap the **Bell icon** (*Pair via Notification*; long-press any icon to see its tooltip, or tap **ℹ** for inline instructions). Grant **Notifications** and (on Android 17+) **Local Network** when prompted.
 4. WiperZ posts a persistent **WiperZ Pairing** notification and opens **Developer options**.
 5. Flip **Wireless debugging ON** (check *Always allow on this network* if asked), then **tap the words "Wireless debugging"**.
 6. Tap **Pair device with pairing code**. **Leave the popup open.**
@@ -36,10 +36,11 @@ WiperZ includes its own loopback Wireless Debugging client—you do **not** need
 
 ### Method 2: Manual Entry (Fallback)
 If mDNS auto-detection is blocked by your network:
-1. Note the 5-digit **Connect port** under **IP address & Port** on the Wireless debugging screen.
-2. Enter the **Pair port** + **6-digit code** in WiperZ, tap **Pair This Device**, then enter the **Connect port** and tap **Connect**.
+1. Tap the **ℹ** icon on the **Wireless Debugging** card to reveal the manual **Pair port** and **Code** fields (they also appear automatically whenever a pairing port is detected).
+2. Note the 5-digit **Connect port** under **IP address & Port** on the Wireless debugging screen.
+3. Enter the **Pair port** + **6-digit code** in WiperZ, tap the **Unlock icon** (*Pair*), then enter the **Connect port** and tap the **Link icon** (*Connect*). Tap **Unlink** (*Disconnect*) anytime when connected.
 
-> **After a reboot:** You do **not** need to pair again—just turn **Wireless debugging** back ON, verify the new **Connect port**, and tap **Connect**.
+> **After a reboot:** You do **not** need to pair again—just turn **Wireless debugging** back ON, verify the new **Connect port**, and tap the **Link icon** (*Connect*).
 
 ### Using WiperZ With a VPN
 - **Normal mode features** (scanning, Clean, Analyze, Apps, History) never touch the network and are completely unaffected by VPNs.
@@ -66,15 +67,17 @@ If mDNS auto-detection is blocked by your network:
 
 ## Everyday Workflows
 
-- **Clean safely (Dry-run ON by default):** Tap **Scan**, review categorized candidates, tap **Protect** on anything you want whitelisted, and tap **Run Preview** to verify exact paths and skipped items without deleting anything. Toggle **Dry-run preview** OFF only when you're ready to delete.
-- **Analyze storage:** Use the **Folders / Large / Duplicates** filter chips. Drill into folders to inspect proportional bars, or run **Duplicates** to detect identical files using two-stage BLAKE3 hashing.
-- **Manage User & System Apps:** Filter by **User**, **System**, or **All**. Check risk badges:
+> **Minimal icon UI:** Action buttons use icons across WiperZ to keep screens clean on OLED black. **Long-press any icon** to reveal its tooltip, and tap the **ℹ** (*More info*) icon on cards whenever you want full explanations or setup steps.
+
+- **Clean safely (Dry-run ON by default):** Tap the **Refresh** icon (*Scan*), review categorized candidates, tap the **Shield** icon (*Protect*) on anything you want whitelisted, and tap the **Broom** icon (*Run Preview*) on the floating dock to verify exact paths and skipped items without deleting anything. Toggle **Dry-run preview** OFF only when you're ready to delete.
+- **Analyze storage:** Use the **Folders / Large / Duplicates** filter chips and tap **Refresh** (*Scan*). Drill into folders to inspect proportional bars, or run **Duplicates** to detect identical files using two-stage BLAKE3 hashing.
+- **Manage User & System Apps:** Filter by **User**, **System**, or **All**. Use the compact icon row per app (**Clear Cache**, **Force Stop**, **Compile**, **Uninstall** in Full mode; **App Info**, **Uninstall** in Normal mode). Check risk badges:
   - **Safe:** user-installed app.
   - **Caution:** non-critical pre-installed system app (removable for the current user via `pm uninstall --user 0`).
   - **Critical:** core OS component, active Launcher, WiperZ itself, or Shizuku/Sui—requires acknowledging the extra warning checkbox before removal.
-- **Restore an uninstalled system app:** Open **History** and tap **Restore** on the app's entry (`cmd package install-existing <pkg>`). Note: user apps deleted from the device are removed permanently; only pre-installed system apps can be restored this way.
-- **Purge old files & build artifacts:** Open **Status → Purge**, adjust the stale-age slider and dev-artifact toggle, scan, and remove unwanted leftovers.
-- **Clean leftover installers:** Open **Status → Installers** to see `.apk`/`.apkm`/`.xapk`/`.apks` files compared against currently installed versions (`Already installed`, `Older than installed`, `Newer update`).
-- **Optimize:** In Full mode, run **Trim Caches** (`pm trim-caches`) or **Run bg-dexopt-job** (`cmd package bg-dexopt-job`). In Normal mode, use the guided Storage settings shortcut.
+- **Restore an uninstalled system app:** Open **History** and tap the **Restore** icon on the app's entry (`cmd package install-existing <pkg>`). Note: user apps deleted from the device are removed permanently; only pre-installed system apps can be restored this way.
+- **Purge old files & build artifacts:** Open **Status → Purge**, adjust the stale-age slider and dev-artifact toggle, tap **Refresh** (*Scan*), and remove unwanted leftovers.
+- **Clean leftover installers:** Open **Status → Installers** and tap **Refresh** (*Scan*) to see `.apk`/`.apkm`/`.xapk`/`.apks` files compared against currently installed versions (`Already installed`, `Older than installed`, `Newer update`).
+- **Optimize:** Tap **ℹ** for command details. In Full mode, use the **Broom** icon (*Trim Caches*, `pm trim-caches`) or **Speed** icon (*Run bg-dexopt-job*). In Normal mode, use the **Gear** icon to open system Storage settings.
 - **Biometric Lock:** Enable **Settings → Biometric lock** to require fingerprint/face/PIN before destructive Clean or Uninstall actions.
-- **Export History:** Open **History → Export** to save your entire cleanup ledger as formatted JSON via Android's document picker.
+- **Export History:** Open **History** and tap the **Download** icon (*Export JSON*) to save your cleanup ledger as formatted JSON via Android's document picker.

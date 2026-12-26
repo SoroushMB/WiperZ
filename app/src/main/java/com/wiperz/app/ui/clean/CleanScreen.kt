@@ -1,6 +1,7 @@
 package com.wiperz.app.ui.clean
 
 import com.wiperz.app.ui.components.WiperZIcons
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,16 +18,13 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +35,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wiperz.app.ui.components.ExpressiveOledCard
+import com.wiperz.app.ui.components.IconAction
+import com.wiperz.app.ui.components.InfoToggleIcon
 import com.wiperz.app.ui.components.RiskBadge
 import uniffi.wiperz_core.AccessMode
 import uniffi.wiperz_core.CleanupCandidate
@@ -62,6 +62,7 @@ fun CleanScreen(
     onRequestBiometric: (title: String, subtitle: String, onConfirmed: () -> Unit) -> Unit,
 ) {
     var showConfirm by remember { mutableStateOf(false) }
+    var showDryRunInfo by remember { mutableStateOf(false) }
     val selectedBytes = candidates
         .filter { selectedPaths.contains(it.path) }
         .fold(0uL) { acc, item -> acc + item.sizeBytes }
@@ -88,30 +89,43 @@ fun CleanScreen(
                             color = if (dryRun) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
                         )
                     }
-                    FilledTonalButton(onClick = onScan, enabled = !isBusy) {
-                        Icon(WiperZIcons.Refresh, contentDescription = null)
-                        Spacer(Modifier.width(6.dp))
-                        Text("Scan")
-                    }
+                    IconAction(
+                        icon = WiperZIcons.Refresh,
+                        label = "Scan",
+                        onClick = onScan,
+                        enabled = !isBusy,
+                        tonal = true,
+                    )
                 }
             }
 
             item {
                 ExpressiveOledCard {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Dry-run preview", style = MaterialTheme.typography.titleMedium)
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text("Dry-run preview", style = MaterialTheme.typography.titleMedium)
+                                InfoToggleIcon(
+                                    expanded = showDryRunInfo,
+                                    onToggle = { showDryRunInfo = !showDryRunInfo },
+                                )
+                            }
+                            Switch(checked = dryRun, onCheckedChange = onToggleDryRun)
+                        }
+                        AnimatedVisibility(visible = showDryRunInfo) {
                             Text(
-                                "Inspect exact paths and guardrails before deleting anything.",
+                                "Inspect exact paths and guardrail skips before deleting anything. Dry-runs never modify files or History totals.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        Switch(checked = dryRun, onCheckedChange = onToggleDryRun)
                     }
                 }
             }
@@ -224,9 +238,12 @@ fun CleanScreen(
                                     tint = MaterialTheme.colorScheme.tertiary,
                                 )
                             } else {
-                                TextButton(onClick = { onWhitelistPath(item.path) }) {
-                                    Text("Protect", style = MaterialTheme.typography.labelSmall)
-                                }
+                                IconAction(
+                                    icon = WiperZIcons.Shield,
+                                    label = "Protect (whitelist)",
+                                    onClick = { onWhitelistPath(item.path) },
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
                         }
                     }
@@ -259,7 +276,9 @@ fun CleanScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Button(
+                IconAction(
+                    icon = WiperZIcons.CleaningServices,
+                    label = if (dryRun) "Run Preview" else "Clean Selected",
                     onClick = {
                         if (dryRun) {
                             onExecute(false)
@@ -268,12 +287,8 @@ fun CleanScreen(
                         }
                     },
                     enabled = !isBusy && selectedPaths.isNotEmpty(),
-                    shape = MaterialTheme.shapes.large,
-                ) {
-                    Icon(WiperZIcons.CleaningServices, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text(if (dryRun) "Run Preview" else "Clean Now")
-                }
+                    filled = true,
+                )
             }
         }
     }

@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wiperz.app.ui.components.ExpressiveOledCard
+import com.wiperz.app.ui.components.IconAction
 import java.io.File
 import uniffi.wiperz_core.DirSummary
 import uniffi.wiperz_core.DuplicateGroup
@@ -73,7 +74,9 @@ fun AnalyzeScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("Analyze", style = MaterialTheme.typography.headlineLarge)
-                FilledTonalButton(
+                IconAction(
+                    icon = WiperZIcons.Refresh,
+                    label = "Scan",
                     onClick = {
                         when (tab) {
                             0 -> onAnalyzePath(currentPath)
@@ -82,11 +85,8 @@ fun AnalyzeScreen(
                         }
                     },
                     enabled = !isBusy,
-                ) {
-                    Icon(WiperZIcons.Refresh, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Scan")
-                }
+                    tonal = true,
+                )
             }
         }
 

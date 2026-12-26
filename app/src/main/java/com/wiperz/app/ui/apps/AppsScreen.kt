@@ -47,6 +47,7 @@ import com.wiperz.app.core.InstalledAppInfo
 import com.wiperz.app.theme.WiperZAmber
 import com.wiperz.app.theme.WiperZDanger
 import com.wiperz.app.ui.components.ExpressiveOledCard
+import com.wiperz.app.ui.components.IconAction
 import com.wiperz.app.ui.components.RiskBadge
 import uniffi.wiperz_core.AccessMode
 import uniffi.wiperz_core.RiskTier
@@ -204,33 +205,57 @@ fun AppsScreen(
                             }
                         }
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             if (mode == AccessMode.FULL_SHIZUKU) {
-                                TextButton(onClick = { onClearCacheShizuku(app.packageName) }) { Text("Clear Cache") }
-                                TextButton(onClick = { onForceStopShizuku(app.packageName) }) { Text("Stop") }
-                                TextButton(onClick = { onCompileShizuku(app.packageName) }) { Text("Compile") }
-                                TextButton(onClick = {
-                                    criticalAck = false
-                                    confirmTargets = listOf(app)
-                                }) {
-                                    Text("Uninstall", color = WiperZDanger)
-                                }
+                                IconAction(
+                                    icon = WiperZIcons.CleaningServices,
+                                    label = "Clear Cache",
+                                    onClick = { onClearCacheShizuku(app.packageName) },
+                                )
+                                IconAction(
+                                    icon = WiperZIcons.StopCircle,
+                                    label = "Force Stop",
+                                    onClick = { onForceStopShizuku(app.packageName) },
+                                )
+                                IconAction(
+                                    icon = WiperZIcons.Speed,
+                                    label = "Compile (speed-profile)",
+                                    onClick = { onCompileShizuku(app.packageName) },
+                                )
+                                IconAction(
+                                    icon = WiperZIcons.DeleteForever,
+                                    label = "Uninstall",
+                                    onClick = {
+                                        criticalAck = false
+                                        confirmTargets = listOf(app)
+                                    },
+                                    tint = WiperZDanger,
+                                )
                             } else {
-                                TextButton(onClick = {
-                                    runCatching {
-                                        context.startActivity(
-                                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${app.packageName}")),
-                                        )
-                                    }
-                                }) { Text("App Info") }
-                                if (!app.isSystemApp) {
-                                    TextButton(onClick = {
+                                IconAction(
+                                    icon = WiperZIcons.Info,
+                                    label = "App Info",
+                                    onClick = {
                                         runCatching {
                                             context.startActivity(
-                                                Intent(Intent.ACTION_DELETE, Uri.parse("package:${app.packageName}")),
+                                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${app.packageName}")),
                                             )
                                         }
-                                    }) { Text("Uninstall", color = WiperZDanger) }
+                                    },
+                                )
+                                if (!app.isSystemApp) {
+                                    IconAction(
+                                        icon = WiperZIcons.DeleteForever,
+                                        label = "Uninstall",
+                                        onClick = {
+                                            runCatching {
+                                                context.startActivity(
+                                                    Intent(Intent.ACTION_DELETE, Uri.parse("package:${app.packageName}")),
+                                                )
+                                            }
+                                        },
+                                        tint = WiperZDanger,
+                                    )
                                 }
                             }
                         }
@@ -257,17 +282,16 @@ fun AppsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text("${targets.size} selected", style = MaterialTheme.typography.titleMedium)
-                    Button(
+                    IconAction(
+                        icon = WiperZIcons.DeleteForever,
+                        label = "Batch Uninstall",
                         onClick = {
                             criticalAck = false
                             confirmTargets = targets
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = WiperZDanger),
-                    ) {
-                        Icon(WiperZIcons.DeleteForever, contentDescription = null)
-                        Spacer(Modifier.width(6.dp))
-                        Text("Batch Uninstall")
-                    }
+                        tint = WiperZDanger,
+                        tonal = true,
+                    )
                 }
             }
         }

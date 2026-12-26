@@ -5,6 +5,7 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,6 +45,8 @@ import com.wiperz.app.data.AppSettings
 import com.wiperz.app.shizuku.BuiltInAdbState
 import com.wiperz.app.shizuku.ShizukuStatus
 import com.wiperz.app.ui.components.ExpressiveOledCard
+import com.wiperz.app.ui.components.IconAction
+import com.wiperz.app.ui.components.InfoToggleIcon
 import com.wiperz.app.ui.components.WirelessDebuggingCard
 import java.text.DateFormat
 import java.util.Date
@@ -91,11 +94,12 @@ fun PurgeScreen(
     ) {
         item {
             SecondaryHeader("Purge", onBack) {
-                FilledTonalButton(onClick = { onScan(age.toInt(), artifacts) }) {
-                    Icon(WiperZIcons.Refresh, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Scan")
-                }
+                IconAction(
+                    icon = WiperZIcons.Refresh,
+                    label = "Scan",
+                    onClick = { onScan(age.toInt(), artifacts) },
+                    tonal = true,
+                )
             }
         }
         item {
@@ -146,7 +150,12 @@ fun InstallersScreen(
     ) {
         item {
             SecondaryHeader("Installers", onBack) {
-                FilledTonalButton(onClick = onScan) { Text("Scan") }
+                IconAction(
+                    icon = WiperZIcons.Refresh,
+                    label = "Scan",
+                    onClick = onScan,
+                    tonal = true,
+                )
             }
         }
         items(items, key = { it.path }) { item ->
@@ -182,6 +191,8 @@ fun OptimizeScreen(
     onBgDexopt: () -> Unit,
 ) {
     val context = LocalContext.current
+    var showTrimInfo by remember { mutableStateOf(false) }
+    var showDexInfo by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -190,37 +201,63 @@ fun OptimizeScreen(
     ) {
         SecondaryHeader("Optimize", onBack)
         ExpressiveOledCard {
-            Text("Cache Trim", style = MaterialTheme.typography.titleMedium)
-            Text(
-                if (mode == AccessMode.FULL_SHIZUKU && shizukuReady) {
-                    "Runs `pm trim-caches` via Shizuku to ask Android to release regenerable app caches."
-                } else {
-                    "Requires Full (Shizuku) mode. In Normal mode, open system Storage settings."
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(10.dp))
-            if (mode == AccessMode.FULL_SHIZUKU && shizukuReady) {
-                Button(onClick = onTrimCaches, enabled = !isBusy) { Text("Trim Caches") }
-            } else {
-                OutlinedButton(onClick = {
-                    runCatching { context.startActivity(Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)) }
-                }) { Text("Open Storage Settings") }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Cache Trim", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    InfoToggleIcon(expanded = showTrimInfo, onToggle = { showTrimInfo = !showTrimInfo })
+                    if (mode == AccessMode.FULL_SHIZUKU && shizukuReady) {
+                        IconAction(icon = WiperZIcons.CleaningServices, label = "Trim Caches", onClick = onTrimCaches, enabled = !isBusy, filled = true)
+                    } else {
+                        IconAction(
+                            icon = WiperZIcons.Settings,
+                            label = "Open Storage Settings",
+                            onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)) } },
+                            tonal = true,
+                        )
+                    }
+                }
+                AnimatedVisibility(visible = showTrimInfo) {
+                    Text(
+                        if (mode == AccessMode.FULL_SHIZUKU && shizukuReady) {
+                            "Runs `pm trim-caches` via Full Control to ask Android to release regenerable app caches."
+                        } else {
+                            "Requires Full Control mode. In Normal mode, the gear icon opens system Storage settings."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         ExpressiveOledCard {
-            Text("ART Background Dexopt", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "Triggers `cmd package bg-dexopt-job` via Shizuku to optimize compiled app profiles.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(10.dp))
-            Button(
-                onClick = onBgDexopt,
-                enabled = !isBusy && mode == AccessMode.FULL_SHIZUKU && shizukuReady,
-            ) { Text("Run bg-dexopt-job") }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("ART Dexopt", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    InfoToggleIcon(expanded = showDexInfo, onToggle = { showDexInfo = !showDexInfo })
+                    IconAction(
+                        icon = WiperZIcons.Speed,
+                        label = "Run bg-dexopt-job",
+                        onClick = onBgDexopt,
+                        enabled = !isBusy && mode == AccessMode.FULL_SHIZUKU && shizukuReady,
+                        filled = true,
+                    )
+                }
+                AnimatedVisibility(visible = showDexInfo) {
+                    Text(
+                        "Triggers `cmd package bg-dexopt-job` via Full Control to optimize compiled app profiles.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
 }
@@ -254,11 +291,12 @@ fun HistoryScreen(
     ) {
         item {
             SecondaryHeader("History", onBack) {
-                FilledTonalButton(onClick = { exportLauncher.launch("wiperz-history.json") }) {
-                    Icon(WiperZIcons.Download, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Export")
-                }
+                IconAction(
+                    icon = WiperZIcons.Download,
+                    label = "Export JSON",
+                    onClick = { exportLauncher.launch("wiperz-history.json") },
+                    tonal = true,
+                )
             }
         }
         item {
@@ -291,17 +329,25 @@ fun HistoryScreen(
                 }
                 entry.restore?.let { rec ->
                     if (rec.wasSystemApp) {
-                        Spacer(Modifier.height(8.dp))
-                        if (rec.restored) {
-                            Text("Restored", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                        } else {
-                            OutlinedButton(
-                                onClick = { onRestorePackage(rec.packageName) },
-                                enabled = shizukuReady,
-                            ) {
-                                Icon(WiperZIcons.Restore, contentDescription = null)
-                                Spacer(Modifier.width(6.dp))
-                                Text("Restore ${rec.appLabel}")
+                        Spacer(Modifier.height(6.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                if (rec.restored) "Restored" else rec.appLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (rec.restored) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (!rec.restored) {
+                                IconAction(
+                                    icon = WiperZIcons.Restore,
+                                    label = "Restore ${rec.appLabel}",
+                                    onClick = { onRestorePackage(rec.packageName) },
+                                    enabled = shizukuReady,
+                                    tonal = true,
+                                )
                             }
                         }
                     }
@@ -357,12 +403,18 @@ fun SettingsScreen(
                     }
                 }
                 if (settings.accessMode == AccessMode.FULL_SHIZUKU) {
-                    Spacer(Modifier.height(8.dp))
-                    Text("Shizuku status: ${shizukuStatus.name}", style = MaterialTheme.typography.bodySmall)
-                    if (shizukuStatus != ShizukuStatus.Ready) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton(onClick = onRefreshShizuku) { Text("Refresh") }
-                            TextButton(onClick = onRequestShizuku) { Text("Authorize") }
+                    Spacer(Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("External Shizuku: ${shizukuStatus.name}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (shizukuStatus != ShizukuStatus.Ready) {
+                            Row {
+                                IconAction(icon = WiperZIcons.Refresh, label = "Refresh Shizuku", onClick = onRefreshShizuku)
+                                IconAction(icon = WiperZIcons.LockOpen, label = "Authorize Shizuku", onClick = onRequestShizuku, tonal = true)
+                            }
                         }
                     }
                 }
@@ -419,10 +471,15 @@ fun SettingsScreen(
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                     )
-                    FilledTonalButton(onClick = {
-                        onAddWhitelist(newRule, newRule.contains('*'))
-                        newRule = ""
-                    }) { Text("Add") }
+                    IconAction(
+                        icon = WiperZIcons.Add,
+                        label = "Add whitelist rule",
+                        onClick = {
+                            onAddWhitelist(newRule, newRule.contains('*'))
+                            newRule = ""
+                        },
+                        tonal = true,
+                    )
                 }
                 whitelist.forEach { r ->
                     Row(
@@ -431,21 +488,34 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(r.pattern, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        TextButton(onClick = { onRemoveWhitelist(r.pattern) }) { Text("Remove") }
+                        IconAction(
+                            icon = WiperZIcons.Delete,
+                            label = "Remove rule",
+                            onClick = { onRemoveWhitelist(r.pattern) },
+                            tint = MaterialTheme.colorScheme.error,
+                        )
                     }
                 }
             }
         }
         item {
-            ExpressiveOledCard(onClick = { showLicenses = !showLicenses }) {
-                Text("Open Source & Font", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "WiperZ: GPL-3.0-or-later · Embedded Google Sans Flex: SIL OFL 1.1",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (showLicenses) {
-                    Spacer(Modifier.height(8.dp))
+            ExpressiveOledCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Open Source & Font", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "GPL-3.0-or-later · Google Sans Flex (OFL 1.1)",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    InfoToggleIcon(expanded = showLicenses, onToggle = { showLicenses = !showLicenses }, label = "License text")
+                }
+                AnimatedVisibility(visible = showLicenses) {
                     val ofl = remember {
                         runCatching {
                             context.assets.open("licenses/OFL-GoogleSansFlex.txt").bufferedReader().readText()

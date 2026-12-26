@@ -10,10 +10,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -155,6 +165,62 @@ fun MetricPill(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun InfoToggleIcon(
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    label: String = "More info",
+) {
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = { PlainTooltip { Text(if (expanded) "Hide info" else label) } },
+        state = rememberTooltipState(),
+    ) {
+        IconButton(onClick = onToggle) {
+            Icon(
+                imageVector = WiperZIcons.Info,
+                contentDescription = if (expanded) "Hide info" else label,
+                tint = if (expanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun IconAction(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    tint: Color = MaterialTheme.colorScheme.onSurface,
+    filled: Boolean = false,
+    tonal: Boolean = false,
+) {
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = { PlainTooltip { Text(label) } },
+        state = rememberTooltipState(),
+    ) {
+        when {
+            filled -> FilledIconButton(onClick = onClick, enabled = enabled) {
+                Icon(imageVector = icon, contentDescription = label)
+            }
+            tonal -> FilledTonalIconButton(onClick = onClick, enabled = enabled) {
+                Icon(imageVector = icon, contentDescription = label)
+            }
+            else -> IconButton(
+                onClick = onClick,
+                enabled = enabled,
+                colors = IconButtonDefaults.iconButtonColors(contentColor = tint),
+            ) {
+                Icon(imageVector = icon, contentDescription = label)
+            }
         }
     }
 }

@@ -1547,4 +1547,358 @@ object WiperZIcons {
             }.build()
             return _Wifi!!
         }
+
+    private var _Add: ImageVector? = null
+    val Add: ImageVector
+        get() {
+            if (_Add != null) return _Add!!
+            _Add = ImageVector.Builder(
+                name = "Rounded.Add",
+                defaultWidth = 24.dp,
+                defaultHeight = 24.dp,
+                viewportWidth = 24f,
+                viewportHeight = 24f,
+                autoMirror = false,
+            ).apply {
+                path(fill = SolidColor(Color.Black)) {
+                    moveTo(18.0f, 13.0f)
+                    horizontalLineToRelative(-5.0f)
+                    verticalLineToRelative(5.0f)
+                    curveToRelative(0.0f, 0.55f, -0.45f, 1.0f, -1.0f, 1.0f)
+                    reflectiveCurveToRelative(-1.0f, -0.45f, -1.0f, -1.0f)
+                    verticalLineToRelative(-5.0f)
+                    horizontalLineTo(6.0f)
+                    curveToRelative(-0.55f, 0.0f, -1.0f, -0.45f, -1.0f, -1.0f)
+                    reflectiveCurveToRelative(0.45f, -1.0f, 1.0f, -1.0f)
+                    horizontalLineToRelative(5.0f)
+                    verticalLineTo(6.0f)
+                    curveToRelative(0.0f, -0.55f, 0.45f, -1.0f, 1.0f, -1.0f)
+                    reflectiveCurveToRelative(1.0f, 0.45f, 1.0f, 1.0f)
+                    verticalLineToRelative(5.0f)
+                    horizontalLineToRelative(5.0f)
+                    curveToRelative(0.55f, 0.0f, 1.0f, 0.45f, 1.0f, 1.0f)
+                    reflectiveCurveToRelative(-0.45f, 1.0f, -1.0f, 1.0f)
+                    close()
+                }
+            }.build()
+            return _Add!!
+        }
+
+    private var _Code: ImageVector? = null
+    val Code: ImageVector
+        get() {
+            if (_Code != null) return _Code!!
+            _Code = ImageVector.Builder(
+                name = "Rounded.Code",
+                defaultWidth = 24.dp,
+                defaultHeight = 24.dp,
+                viewportWidth = 24f,
+                viewportHeight = 24f,
+                autoMirror = false,
+            ).apply {
+                path(fill = SolidColor(Color.Black)) {
+                    moveTo(8.7f, 15.9f)
+                    lineTo(4.8f, 12.0f)
+                    lineToRelative(3.9f, -3.9f)
+                    curveToRelative(0.39f, -0.39f, 0.39f, -1.01f, 0.0f, -1.4f)
+                    curveToRelative(-0.39f, -0.39f, -1.01f, -0.39f, -1.4f, 0.0f)
+                    lineToRelative(-4.59f, 4.59f)
+                    curveToRelative(-0.39f, 0.39f, -0.39f, 1.02f, 0.0f, 1.41f)
+                    lineToRelative(4.59f, 4.6f)
+                    curveToRelative(0.39f, 0.39f, 1.01f, 0.39f, 1.4f, 0.0f)
+                    curveToRelative(0.39f, -0.39f, 0.39f, -1.01f, 0.0f, -1.4f)
+                    close()
+                    moveTo(15.3f, 15.9f)
+                    lineToRelative(3.9f, -3.9f)
+                    lineToRelative(-3.9f, -3.9f)
+                    curveToRelative(-0.39f, -0.39f, -0.39f, -1.01f, 0.0f, -1.4f)
+                    curveToRelative(0.39f, -0.39f, 1.01f, -0.39f, 1.4f, 0.0f)
+                    lineToRelative(4.59f, 4.59f)
+                    curveToRelative(0.39f, 0.39f, 0.39f, 1.02f, 0.0f, 1.41f)
+                    lineToRelative(-4.59f, 4.6f)
+                    curveToRelative(-0.39f, 0.39f, -1.01f, 0.39f, -1.4f, 0.0f)
+                    curveToRelative(-0.39f, -0.39f, -0.39f, -1.01f, 0.0f, -1.4f)
+                    close()
+                }
+            }.build()
+            return _Code!!
+        }
+
+    private var _Info: ImageVector? = null
+    val Info: ImageVector
+        get() {
+            if (_Info != null) return _Info!!
+            _Info = ImageVector.Builder(
+                name = "Rounded.Info",
+                defaultWidth = 24.dp,
+                defaultHeight = 24.dp,
+                viewportWidth = 24f,
+                viewportHeight = 24f,
+                autoMirror = false,
+            ).apply {
+                path(fill = SolidColor(Color.Black)) {
+                    moveTo(12.0f, 2.0f)
+                    curveTo(6.48f, 2.0f, 2.0f, 6.48f, 2.0f, 12.0f)
+                    reflectiveCurveToRelative(4.48f, 10.0f, 10.0f, 10.0f)
+                    reflectiveCurveToRelative(10.0f, -4.48f, 10.0f, -10.0f)
+                    reflectiveCurveTo(17.52f, 2.0f, 12.0f, 2.0f)
+                    close()
+                    moveTo(12.0f, 17.0f)
+                    curveToRelative(-0.55f, 0.0f, -1.0f, -0.45f, -1.0f, -1.0f)
+                    verticalLineToRelative(-4.0f)
+                    curveToRelative(0.0f, -0.55f, 0.45f, -1.0f, 1.0f, -1.0f)
+                    reflectiveCurveToRelative(1.0f, 0.45f, 1.0f, 1.0f)
+                    verticalLineToRelative(4.0f)
+                    curveToRelative(0.0f, 0.55f, -0.45f, 1.0f, -1.0f, 1.0f)
+                    close()
+                    moveTo(13.0f, 9.0f)
+                    horizontalLineToRelative(-2.0f)
+                    lineTo(11.0f, 7.0f)
+                    horizontalLineToRelative(2.0f)
+                    verticalLineToRelative(2.0f)
+                    close()
+                }
+            }.build()
+            return _Info!!
+        }
+
+    private var _Link: ImageVector? = null
+    val Link: ImageVector
+        get() {
+            if (_Link != null) return _Link!!
+            _Link = ImageVector.Builder(
+                name = "Rounded.Link",
+                defaultWidth = 24.dp,
+                defaultHeight = 24.dp,
+                viewportWidth = 24f,
+                viewportHeight = 24f,
+                autoMirror = false,
+            ).apply {
+                path(fill = SolidColor(Color.Black)) {
+                    moveTo(17.0f, 7.0f)
+                    horizontalLineToRelative(-3.0f)
+                    curveToRelative(-0.55f, 0.0f, -1.0f, 0.45f, -1.0f, 1.0f)
+                    reflectiveCurveToRelative(0.45f, 1.0f, 1.0f, 1.0f)
+                    horizontalLineToRelative(3.0f)
+                    curveToRelative(1.65f, 0.0f, 3.0f, 1.35f, 3.0f, 3.0f)
+                    reflectiveCurveToRelative(-1.35f, 3.0f, -3.0f, 3.0f)
+                    horizontalLineToRelative(-3.0f)
+                    curveToRelative(-0.55f, 0.0f, -1.0f, 0.45f, -1.0f, 1.0f)
+                    curveToRelative(0.0f, 0.55f, 0.45f, 1.0f, 1.0f, 1.0f)
+                    horizontalLineToRelative(3.0f)
+                    curveToRelative(2.76f, 0.0f, 5.0f, -2.24f, 5.0f, -5.0f)
+                    reflectiveCurveTo(19.76f, 7.0f, 17.0f, 7.0f)
+                    close()
+                    moveTo(8.0f, 12.0f)
+                    curveToRelative(0.0f, 0.55f, 0.45f, 1.0f, 1.0f, 1.0f)
+                    horizontalLineToRelative(6.0f)
+                    curveToRelative(0.55f, 0.0f, 1.0f, -0.45f, 1.0f, -1.0f)
+                    reflectiveCurveToRelative(-0.45f, -1.0f, -1.0f, -1.0f)
+                    horizontalLineTo(9.0f)
+                    curveTo(8.45f, 11.0f, 8.0f, 11.45f, 8.0f, 12.0f)
+                    close()
+                    moveTo(10.0f, 15.0f)
+                    horizontalLineTo(7.0f)
+                    curveToRelative(-1.65f, 0.0f, -3.0f, -1.35f, -3.0f, -3.0f)
+                    reflectiveCurveToRelative(1.35f, -3.0f, 3.0f, -3.0f)
+                    horizontalLineToRelative(3.0f)
+                    curveToRelative(0.55f, 0.0f, 1.0f, -0.45f, 1.0f, -1.0f)
+                    reflectiveCurveToRelative(-0.45f, -1.0f, -1.0f, -1.0f)
+                    horizontalLineTo(7.0f)
+                    curveToRelative(-2.76f, 0.0f, -5.0f, 2.24f, -5.0f, 5.0f)
+                    reflectiveCurveToRelative(2.24f, 5.0f, 5.0f, 5.0f)
+                    horizontalLineToRelative(3.0f)
+                    curveToRelative(0.55f, 0.0f, 1.0f, -0.45f, 1.0f, -1.0f)
+                    curveTo(11.0f, 15.45f, 10.55f, 15.0f, 10.0f, 15.0f)
+                    close()
+                }
+            }.build()
+            return _Link!!
+        }
+
+    private var _LinkOff: ImageVector? = null
+    val LinkOff: ImageVector
+        get() {
+            if (_LinkOff != null) return _LinkOff!!
+            _LinkOff = ImageVector.Builder(
+                name = "Rounded.LinkOff",
+                defaultWidth = 24.dp,
+                defaultHeight = 24.dp,
+                viewportWidth = 24f,
+                viewportHeight = 24f,
+                autoMirror = false,
+            ).apply {
+                path(fill = SolidColor(Color.Black)) {
+                    moveTo(14.0f, 9.0f)
+                    horizontalLineToRelative(2.87f)
+                    curveToRelative(1.46f, 0.0f, 2.8f, 0.98f, 3.08f, 2.42f)
+                    curveToRelative(0.31f, 1.64f, -0.74f, 3.11f, -2.22f, 3.48f)
+                    lineToRelative(1.53f, 1.53f)
+                    curveToRelative(1.77f, -0.91f, 2.95f, -2.82f, 2.7f, -5.01f)
+                    curveTo(21.68f, 8.86f, 19.37f, 7.0f, 16.79f, 7.0f)
+                    horizontalLineTo(14.0f)
+                    curveToRelative(-0.55f, 0.0f, -1.0f, 0.45f, -1.0f, 1.0f)
+                    curveTo(13.0f, 8.55f, 13.45f, 9.0f, 14.0f, 9.0f)
+                    close()
+                    moveTo(3.51f, 3.51f)
+                    curveToRelative(-0.39f, -0.39f, -1.02f, -0.39f, -1.41f, 0.0f)
+                    curveToRelative(-0.39f, 0.39f, -0.39f, 1.02f, 0.0f, 1.41f)
+                    lineToRelative(2.64f, 2.64f)
+                    curveToRelative(-1.77f, 0.91f, -2.95f, 2.82f, -2.7f, 5.01f)
+                    curveTo(2.32f, 15.14f, 4.63f, 17.0f, 7.21f, 17.0f)
+                    horizontalLineTo(10.0f)
+                    curveToRelative(0.55f, 0.0f, 1.0f, -0.45f, 1.0f, -1.0f)
+                    curveToRelative(0.0f, -0.55f, -0.45f, -1.0f, -1.0f, -1.0f)
+                    horizontalLineTo(7.13f)
+                    curveToRelative(-1.46f, 0.0f, -2.8f, -0.98f, -3.08f, -2.42f)
+                    curveTo(3.74f, 10.94f, 4.8f, 9.47f, 6.27f, 9.1f)
+                    lineToRelative(2.12f, 2.12f)
+                    curveTo(8.16f, 11.41f, 8.0f, 11.68f, 8.0f, 12.0f)
+                    curveToRelative(0.0f, 0.55f, 0.45f, 1.0f, 1.0f, 1.0f)
+                    horizontalLineToRelative(1.17f)
+                    lineToRelative(8.9f, 8.9f)
+                    curveToRelative(0.39f, 0.39f, 1.02f, 0.39f, 1.41f, 0.0f)
+                    curveToRelative(0.39f, -0.39f, 0.39f, -1.02f, 0.0f, -1.41f)
+                    lineTo(3.51f, 3.51f)
+                    close()
+                    moveTo(14.0f, 11.0f)
+                    lineToRelative(1.71f, 1.71f)
+                    curveTo(15.89f, 12.53f, 16.0f, 12.28f, 16.0f, 12.0f)
+                    curveToRelative(0.0f, -0.55f, -0.45f, -1.0f, -1.0f, -1.0f)
+                    horizontalLineTo(14.0f)
+                    close()
+                }
+            }.build()
+            return _LinkOff!!
+        }
+
+    private var _NotificationsActive: ImageVector? = null
+    val NotificationsActive: ImageVector
+        get() {
+            if (_NotificationsActive != null) return _NotificationsActive!!
+            _NotificationsActive = ImageVector.Builder(
+                name = "Rounded.NotificationsActive",
+                defaultWidth = 24.dp,
+                defaultHeight = 24.dp,
+                viewportWidth = 24f,
+                viewportHeight = 24f,
+                autoMirror = false,
+            ).apply {
+                path(fill = SolidColor(Color.Black)) {
+                    moveTo(18.0f, 16.0f)
+                    verticalLineToRelative(-5.0f)
+                    curveToRelative(0.0f, -3.07f, -1.64f, -5.64f, -4.5f, -6.32f)
+                    lineTo(13.5f, 4.0f)
+                    curveToRelative(0.0f, -0.83f, -0.68f, -1.5f, -1.51f, -1.5f)
+                    reflectiveCurveTo(10.5f, 3.17f, 10.5f, 4.0f)
+                    verticalLineToRelative(0.68f)
+                    curveTo(7.63f, 5.36f, 6.0f, 7.92f, 6.0f, 11.0f)
+                    verticalLineToRelative(5.0f)
+                    lineToRelative(-1.3f, 1.29f)
+                    curveToRelative(-0.63f, 0.63f, -0.19f, 1.71f, 0.7f, 1.71f)
+                    horizontalLineToRelative(13.17f)
+                    curveToRelative(0.89f, 0.0f, 1.34f, -1.08f, 0.71f, -1.71f)
+                    lineTo(18.0f, 16.0f)
+                    close()
+                    moveTo(11.99f, 22.0f)
+                    curveToRelative(1.1f, 0.0f, 2.0f, -0.9f, 2.0f, -2.0f)
+                    horizontalLineToRelative(-4.0f)
+                    curveToRelative(0.0f, 1.1f, 0.89f, 2.0f, 2.0f, 2.0f)
+                    close()
+                    moveTo(6.77f, 4.73f)
+                    curveToRelative(0.42f, -0.38f, 0.43f, -1.03f, 0.03f, -1.43f)
+                    curveToRelative(-0.38f, -0.38f, -1.0f, -0.39f, -1.39f, -0.02f)
+                    curveTo(3.7f, 4.84f, 2.52f, 6.96f, 2.14f, 9.34f)
+                    curveToRelative(-0.09f, 0.61f, 0.38f, 1.16f, 1.0f, 1.16f)
+                    curveToRelative(0.48f, 0.0f, 0.9f, -0.35f, 0.98f, -0.83f)
+                    curveToRelative(0.3f, -1.94f, 1.26f, -3.67f, 2.65f, -4.94f)
+                    close()
+                    moveTo(18.6f, 3.28f)
+                    curveToRelative(-0.4f, -0.37f, -1.02f, -0.36f, -1.4f, 0.02f)
+                    curveToRelative(-0.4f, 0.4f, -0.38f, 1.04f, 0.03f, 1.42f)
+                    curveToRelative(1.38f, 1.27f, 2.35f, 3.0f, 2.65f, 4.94f)
+                    curveToRelative(0.07f, 0.48f, 0.49f, 0.83f, 0.98f, 0.83f)
+                    curveToRelative(0.61f, 0.0f, 1.09f, -0.55f, 0.99f, -1.16f)
+                    curveToRelative(-0.38f, -2.37f, -1.55f, -4.48f, -3.25f, -6.05f)
+                    close()
+                }
+            }.build()
+            return _NotificationsActive!!
+        }
+
+    private var _Speed: ImageVector? = null
+    val Speed: ImageVector
+        get() {
+            if (_Speed != null) return _Speed!!
+            _Speed = ImageVector.Builder(
+                name = "Rounded.Speed",
+                defaultWidth = 24.dp,
+                defaultHeight = 24.dp,
+                viewportWidth = 24f,
+                viewportHeight = 24f,
+                autoMirror = false,
+            ).apply {
+                path(fill = SolidColor(Color.Black)) {
+                    moveTo(19.46f, 10.0f)
+                    arcToRelative(1.0f, 1.0f, 0.0f, false, false, -0.07f, 1.0f)
+                    arcToRelative(7.55f, 7.55f, 0.0f, false, true, 0.52f, 1.81f)
+                    arcToRelative(8.0f, 8.0f, 0.0f, false, true, -0.69f, 4.73f)
+                    arcToRelative(1.0f, 1.0f, 0.0f, false, true, -0.89f, 0.53f)
+                    horizontalLineTo(5.68f)
+                    arcToRelative(1.0f, 1.0f, 0.0f, false, true, -0.89f, -0.54f)
+                    arcTo(8.0f, 8.0f, 0.0f, false, true, 13.0f, 6.06f)
+                    arcToRelative(7.69f, 7.69f, 0.0f, false, true, 2.11f, 0.56f)
+                    arcToRelative(1.0f, 1.0f, 0.0f, false, false, 1.0f, -0.07f)
+                    arcToRelative(1.0f, 1.0f, 0.0f, false, false, -0.17f, -1.76f)
+                    arcTo(10.0f, 10.0f, 0.0f, false, false, 3.35f, 19.0f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, false, 1.72f, 1.0f)
+                    horizontalLineToRelative(13.85f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, false, 1.74f, -1.0f)
+                    arcToRelative(10.0f, 10.0f, 0.0f, false, false, 0.55f, -8.89f)
+                    arcToRelative(1.0f, 1.0f, 0.0f, false, false, -1.75f, -0.11f)
+                    close()
+                }
+                path(fill = SolidColor(Color.Black)) {
+                    moveTo(10.59f, 12.59f)
+                    arcToRelative(2.0f, 2.0f, 0.0f, false, false, 2.83f, 2.83f)
+                    lineToRelative(5.66f, -8.49f)
+                    close()
+                }
+            }.build()
+            return _Speed!!
+        }
+
+    private var _StopCircle: ImageVector? = null
+    val StopCircle: ImageVector
+        get() {
+            if (_StopCircle != null) return _StopCircle!!
+            _StopCircle = ImageVector.Builder(
+                name = "Rounded.StopCircle",
+                defaultWidth = 24.dp,
+                defaultHeight = 24.dp,
+                viewportWidth = 24f,
+                viewportHeight = 24f,
+                autoMirror = false,
+            ).apply {
+                path(fill = SolidColor(Color.Black)) {
+                    moveTo(12.0f, 2.0f)
+                    curveTo(6.48f, 2.0f, 2.0f, 6.48f, 2.0f, 12.0f)
+                    curveToRelative(0.0f, 5.52f, 4.48f, 10.0f, 10.0f, 10.0f)
+                    reflectiveCurveToRelative(10.0f, -4.48f, 10.0f, -10.0f)
+                    curveTo(22.0f, 6.48f, 17.52f, 2.0f, 12.0f, 2.0f)
+                    close()
+                    moveTo(15.0f, 16.0f)
+                    horizontalLineTo(9.0f)
+                    curveToRelative(-0.55f, 0.0f, -1.0f, -0.45f, -1.0f, -1.0f)
+                    verticalLineTo(9.0f)
+                    curveToRelative(0.0f, -0.55f, 0.45f, -1.0f, 1.0f, -1.0f)
+                    horizontalLineToRelative(6.0f)
+                    curveToRelative(0.55f, 0.0f, 1.0f, 0.45f, 1.0f, 1.0f)
+                    verticalLineToRelative(6.0f)
+                    curveTo(16.0f, 15.55f, 15.55f, 16.0f, 15.0f, 16.0f)
+                    close()
+                }
+            }.build()
+            return _StopCircle!!
+        }
 }

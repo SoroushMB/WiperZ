@@ -17,6 +17,7 @@ Android cleaners are notoriously bloated with ads, trackers, fake "RAM boost" gi
 - **Dry-run preview ON by default:** see exact paths, sizes, and guardrail skips before anything is removed.
 - **Full transparency over User & System apps:** risky/critical OS packages carry explicit badges and require double confirmation; uninstalled system apps stay restorable from **History** (`cmd package install-existing <pkg>`).
 - **Standalone privileged mode:** WiperZ includes its own built-in **Wireless Debugging (ADB over TLS/SPAKE2)** client with **inline notification pairing (`RemoteInput`, no split screen required)** and **VPN-resilient Wi-Fi mDNS bypass**—no separate Shizuku manager app required—while still automatically supporting an external **Shizuku / Sui** installation if present.
+- **Minimalist icon-driven UI:** Common actions (`Connect`, `Disconnect`, `Pair via Notification`, `Developer Options`, `Rescan`, `Scan`, `Protect`, `Restore`, `Export`, per-app tools) use crisp icons with long-press tooltips, while expandable **ℹ** (*More info*) toggles reveal full guides, VPN details, and license text on demand.
 
 ## Screenshots & Visual Identity
 
@@ -58,11 +59,11 @@ On first launch (and anytime in **Settings → Access Mode**), WiperZ prompts yo
 
 ## APK Sizes
 
-After applying R8 minification, resource shrinking, inlining the 32 used Rounded Material icons, excluding unused BouncyCastle PQC tables, per-ABI splits, and pinning unused font axes—**without removing a single feature**:
+After applying R8 minification, resource shrinking, inlining the 40 used Rounded Material icons, excluding unused BouncyCastle PQC tables, per-ABI splits, and pinning unused font axes—**without removing a single feature**:
 
 | Build | Size |
 | --- | ---: |
-| Release `arm64-v8a` (R8 + shrunk) | **9.7 MB** *(down from 86.7 MB debug)* |
+| Release `arm64-v8a` (R8 + shrunk) | **9.8 MB** *(down from 86.7 MB debug)* |
 | Release `x86_64` (R8 + shrunk) | **10.2 MB** |
 | Release `universal` (`arm64-v8a` + `x86_64`) | **14.4 MB** |
 | Debug `arm64-v8a` | **48.8 MB** |

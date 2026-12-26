@@ -1,12 +1,12 @@
 package com.wiperz.app.ui.onboarding
 
-import com.wiperz.app.ui.components.WiperZIcons
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.Settings
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -21,34 +21,36 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.res.painterResource
-import com.wiperz.app.R
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.wiperz.app.R
 import com.wiperz.app.core.AppInventoryProvider
 import com.wiperz.app.shizuku.BuiltInAdbState
 import com.wiperz.app.shizuku.ShizukuStatus
 import com.wiperz.app.theme.WiperZAmber
 import com.wiperz.app.theme.WiperZEmerald
 import com.wiperz.app.ui.components.ExpressiveOledCard
+import com.wiperz.app.ui.components.IconAction
+import com.wiperz.app.ui.components.InfoToggleIcon
+import com.wiperz.app.ui.components.WiperZIcons
 import com.wiperz.app.ui.components.WirelessDebuggingCard
 import uniffi.wiperz_core.AccessMode
 
@@ -99,6 +101,8 @@ fun OnboardingScreen(
                     mode = chosenMode,
                     shizukuStatus = shizukuStatus,
                     adbState = adbState,
+                    hasAllFiles = hasAllFiles,
+                    hasUsage = hasUsage,
                     onOpenAllFiles = {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                             runCatching {
@@ -151,8 +155,6 @@ fun OnboardingScreen(
                             )
                         }
                     },
-                    hasAllFiles = hasAllFiles,
-                    hasUsage = hasUsage,
                     onBack = { step = 1 },
                     onFinish = { onFinish(chosenMode) },
                 )
@@ -163,13 +165,16 @@ fun OnboardingScreen(
 
 @Composable
 private fun WelcomeStep(onContinue: () -> Unit) {
+    var showInfo by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(24.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        Spacer(Modifier.height(24.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            InfoToggleIcon(expanded = showInfo, onToggle = { showInfo = !showInfo }, label = "About WiperZ")
+        }
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Surface(
                 shape = MaterialTheme.shapes.large,
@@ -189,17 +194,18 @@ private fun WelcomeStep(onContinue: () -> Unit) {
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
-                text = "Full control over your Android storage, caches, user apps, and system apps — powered by Rust.",
+                text = "Full control over your Android device — powered by Rust.",
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(8.dp))
-            ExpressiveOledCard {
-                Text(
-                    "Open source (GPL-3.0) · Zero ads · Zero telemetry · Preview-first cleaning · Built for Android 17.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            AnimatedVisibility(visible = showInfo) {
+                ExpressiveOledCard {
+                    Text(
+                        "Open source (GPL-3.0) · Zero ads · Zero telemetry · Preview-first cleaning · Built for Android 17 · Embedded Google Sans Flex.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         Button(
@@ -209,7 +215,7 @@ private fun WelcomeStep(onContinue: () -> Unit) {
                 .height(56.dp),
             shape = MaterialTheme.shapes.large,
         ) {
-            Text("Choose Access Level", style = MaterialTheme.typography.labelLarge)
+            Text("Continue", style = MaterialTheme.typography.labelLarge)
         }
     }
 }
@@ -228,21 +234,16 @@ private fun AccessModePickerStep(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Spacer(Modifier.height(12.dp))
-        Text("Pick your access level", style = MaterialTheme.typography.headlineLarge)
-        Text(
-            "You stay in charge and can switch modes anytime in Settings.",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Text("Access level", style = MaterialTheme.typography.headlineLarge)
 
         ModeOptionCard(
             title = "Normal",
-            subtitle = "Works immediately with standard Android permissions. No extra apps needed.",
+            subtitle = "Standard Android permissions.",
             bullets = listOf(
-                "Analyze disk space, large files & BLAKE3 duplicates",
-                "Clean shared-storage junk, thumbnails, empty dirs & installers",
-                "Inspect user & system apps and launch standard uninstall",
-                "Cleanup history & JSON export",
+                "Disk analyzer, large files & BLAKE3 duplicates",
+                "Shared-storage junk, thumbnails, empty dirs & installers",
+                "User & system app inspector + standard uninstall",
+                "History & JSON export",
             ),
             icon = WiperZIcons.Shield,
             isSelected = selected == AccessMode.NORMAL,
@@ -251,13 +252,13 @@ private fun AccessModePickerStep(
 
         ModeOptionCard(
             title = "Full Control",
-            subtitle = "Built-in Wireless Debugging (no extra app needed) or optional external Shizuku/Sui.",
+            subtitle = "Built-in Wireless Debugging or Shizuku/Sui.",
             bullets = listOf(
                 "Everything in Normal mode",
                 "Browse & clean /Android/data & /Android/obb",
                 "Trim caches & clear app caches (best-effort per OEM)",
-                "Silent batch uninstall for User & System apps + History restore",
-                "Run bg-dexopt, app compile & force-stop optimizations",
+                "Silent batch uninstall (User & System) + History restore",
+                "ART bg-dexopt, compile & force-stop optimizations",
             ),
             icon = WiperZIcons.LockOpen,
             isSelected = selected == AccessMode.FULL_SHIZUKU,
@@ -272,10 +273,7 @@ private fun AccessModePickerStep(
                 .height(56.dp),
             shape = MaterialTheme.shapes.large,
         ) {
-            Text(
-                if (selected == AccessMode.FULL_SHIZUKU) "Set up Full Control" else "Set up Normal Mode",
-                style = MaterialTheme.typography.labelLarge,
-            )
+            Text("Continue", style = MaterialTheme.typography.labelLarge)
         }
     }
 }
@@ -285,10 +283,11 @@ private fun ModeOptionCard(
     title: String,
     subtitle: String,
     bullets: List<String>,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
+    var showInfo by remember { mutableStateOf(false) }
     val border = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
     val bg = if (isSelected) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer
     Surface(
@@ -298,27 +297,39 @@ private fun ModeOptionCard(
         color = bg,
         border = BorderStroke(if (isSelected) 2.dp else 1.dp, border),
     ) {
-        Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(
+                    modifier = Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Icon(icon, contentDescription = null, tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(title, style = MaterialTheme.typography.titleLarge)
+                    Icon(
+                        icon,
+                        contentDescription = null,
+                        tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Column {
+                        Text(title, style = MaterialTheme.typography.titleLarge)
+                        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
-                if (isSelected) {
-                    Icon(WiperZIcons.CheckCircle, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    InfoToggleIcon(expanded = showInfo, onToggle = { showInfo = !showInfo }, label = "Capabilities")
+                    if (isSelected) {
+                        Icon(WiperZIcons.CheckCircle, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary)
+                    }
                 }
             }
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                bullets.forEach { b ->
-                    Text("• $b", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+            AnimatedVisibility(visible = showInfo) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    bullets.forEach { b ->
+                        Text("• $b", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }
@@ -346,6 +357,8 @@ private fun PermissionSetupStep(
     onBack: () -> Unit,
     onFinish: () -> Unit,
 ) {
+    var showShizukuInfo by remember { mutableStateOf(false) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -354,51 +367,30 @@ private fun PermissionSetupStep(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Spacer(Modifier.height(12.dp))
-        Text("Grant permissions", style = MaterialTheme.typography.headlineLarge)
-        Text(
-            "You can skip optional steps and finish setup later from Settings.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Text("Permissions", style = MaterialTheme.typography.headlineLarge)
 
         PermissionCard(
             title = "All Files Access",
-            description = "Required to scan storage, find duplicates, leftover APKs, and clean junk files.",
+            infoText = "Required to scan storage, find duplicates, leftover APKs, and clean junk files.",
             granted = hasAllFiles,
-            actionLabel = if (hasAllFiles) "Granted" else "Grant",
             onAction = onOpenAllFiles,
         )
 
         PermissionCard(
-            title = "Usage Access (Optional)",
-            description = "Unlocks accurate app cache/data sizes and last-used timestamps.",
-            granted = hasUsage,
-            actionLabel = if (hasUsage) "Granted" else "Grant",
-            onAction = onOpenUsageAccess,
-        )
-
-        if (!hasUsage && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ExpressiveOledCard(borderColor = WiperZAmber.copy(alpha = 0.4f)) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        "Toggle greyed out on Pixel / Android 13–17?",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = WiperZAmber,
-                    )
-                    Text(
-                        "Android restricts special permissions for sideloaded APKs:\n" +
-                            "1. Tap Grant above and try tapping the greyed-out toggle once (this unlocks the hidden menu option).\n" +
-                            "2. Tap App Info below → tap ⋮ (top-right) → Allow restricted settings → confirm PIN/fingerprint.\n" +
-                            "3. Return here and tap Grant again to enable Usage Access.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    OutlinedButton(onClick = onOpenAppInfo) {
-                        Text("Open App Info")
-                    }
+            title = "Usage Access",
+            infoText = buildString {
+                append("Optional — unlocks accurate app cache/data sizes and last-used timestamps.")
+                if (!hasUsage && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    append("\n\nGreyed out on Pixel / Android 13–17? Tap Grant and touch the disabled toggle once, then open App Info → ⋮ → Allow restricted settings → confirm PIN/fingerprint.")
                 }
-            }
-        }
+            },
+            granted = hasUsage,
+            onAction = onOpenUsageAccess,
+            secondaryIcon = if (!hasUsage && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) WiperZIcons.Settings else null,
+            secondaryLabel = "Open App Info",
+            onSecondaryAction = onOpenAppInfo,
+            highlightInfo = !hasUsage && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
+        )
 
         if (mode == AccessMode.FULL_SHIZUKU) {
             WirelessDebuggingCard(
@@ -412,41 +404,52 @@ private fun PermissionSetupStep(
 
             val ready = shizukuStatus == ShizukuStatus.Ready
             val label = when (shizukuStatus) {
-                ShizukuStatus.NotInstalled -> "Optional: external Shizuku app not installed"
-                ShizukuStatus.Stopped -> "Shizuku installed but stopped"
-                ShizukuStatus.PermissionDenied -> "Grant Shizuku"
+                ShizukuStatus.NotInstalled -> "Not installed"
+                ShizukuStatus.Stopped -> "Stopped"
+                ShizukuStatus.PermissionDenied -> "Needs authorization"
                 ShizukuStatus.Binding -> "Connecting…"
-                ShizukuStatus.Ready -> "External Shizuku connected"
+                ShizukuStatus.Ready -> "Connected"
             }
             ExpressiveOledCard(
                 borderColor = if (ready) WiperZEmerald.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant,
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("External Shizuku / Sui (Optional)", style = MaterialTheme.typography.titleMedium)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Shizuku / Sui", style = MaterialTheme.typography.titleMedium)
                             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        if (ready) {
-                            Icon(WiperZIcons.CheckCircle, contentDescription = null, tint = WiperZEmerald)
-                        }
-                    }
-                    if (!ready) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                        ) {
-                            if (shizukuStatus == ShizukuStatus.NotInstalled) {
-                                OutlinedButton(onClick = onOpenShizukuRepo) { Text("Get Shizuku") }
-                            } else {
-                                OutlinedButton(onClick = onRefreshShizuku) { Text("Check") }
-                                FilledTonalButton(onClick = onRequestShizuku) { Text("Authorize") }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            InfoToggleIcon(
+                                expanded = showShizukuInfo,
+                                onToggle = { showShizukuInfo = !showShizukuInfo },
+                                label = "Shizuku info",
+                            )
+                            when {
+                                ready -> Icon(WiperZIcons.CheckCircle, contentDescription = "Connected", tint = WiperZEmerald)
+                                shizukuStatus == ShizukuStatus.NotInstalled -> IconAction(
+                                    icon = WiperZIcons.Download,
+                                    label = "Get Shizuku",
+                                    onClick = onOpenShizukuRepo,
+                                    tonal = true,
+                                )
+                                else -> {
+                                    IconAction(icon = WiperZIcons.Refresh, label = "Check Shizuku", onClick = onRefreshShizuku)
+                                    IconAction(icon = WiperZIcons.LockOpen, label = "Authorize Shizuku", onClick = onRequestShizuku, tonal = true)
+                                }
                             }
                         }
+                    }
+                    AnimatedVisibility(visible = showShizukuInfo) {
+                        Text(
+                            "Optional alternative to built-in Wireless Debugging. If Shizuku or Sui is already running, WiperZ automatically routes privileged commands through it.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
@@ -470,7 +473,7 @@ private fun PermissionSetupStep(
                     .height(54.dp),
                 shape = MaterialTheme.shapes.large,
             ) {
-                Text("Enter WiperZ")
+                Text("Enter")
             }
         }
     }
@@ -479,33 +482,71 @@ private fun PermissionSetupStep(
 @Composable
 private fun PermissionCard(
     title: String,
-    description: String,
+    infoText: String,
     granted: Boolean,
-    actionLabel: String,
     onAction: () -> Unit,
+    secondaryIcon: ImageVector? = null,
+    secondaryLabel: String = "",
+    onSecondaryAction: (() -> Unit)? = null,
+    highlightInfo: Boolean = false,
 ) {
+    var showInfo by remember { mutableStateOf(false) }
     ExpressiveOledCard(
-        borderColor = if (granted) WiperZEmerald.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant,
+        borderColor = when {
+            granted -> WiperZEmerald.copy(alpha = 0.45f)
+            highlightInfo && showInfo -> WiperZAmber.copy(alpha = 0.45f)
+            else -> MaterialTheme.colorScheme.outlineVariant
+        },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Icon(
-                    imageVector = if (granted) WiperZIcons.CheckCircle else WiperZIcons.FolderOpen,
-                    contentDescription = null,
-                    tint = if (granted) WiperZEmerald else MaterialTheme.colorScheme.primary,
-                )
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Icon(
+                        imageVector = if (granted) WiperZIcons.CheckCircle else WiperZIcons.FolderOpen,
+                        contentDescription = null,
+                        tint = if (granted) WiperZEmerald else MaterialTheme.colorScheme.primary,
+                    )
                     Text(title, style = MaterialTheme.typography.titleMedium)
-                    Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    InfoToggleIcon(
+                        expanded = showInfo,
+                        onToggle = { showInfo = !showInfo },
+                        label = "More info",
+                    )
+                    if (!granted) {
+                        IconAction(
+                            icon = WiperZIcons.LockOpen,
+                            label = "Grant $title",
+                            onClick = onAction,
+                            tonal = true,
+                        )
+                    }
                 }
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                FilledTonalButton(onClick = onAction, enabled = !granted) {
-                    Text(actionLabel)
+            AnimatedVisibility(visible = showInfo) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        infoText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (highlightInfo) WiperZAmber else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (secondaryIcon != null && onSecondaryAction != null) {
+                        IconAction(
+                            icon = secondaryIcon,
+                            label = secondaryLabel,
+                            onClick = onSecondaryAction,
+                            tonal = true,
+                        )
+                    }
                 }
             }
         }
