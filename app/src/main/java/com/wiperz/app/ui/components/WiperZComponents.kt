@@ -63,8 +63,8 @@ fun AccessModeBadge(
     onClick: () -> Unit,
 ) {
     val label = when {
-        mode == AccessMode.FULL_SHIZUKU && shizukuReady -> "Shizuku"
-        mode == AccessMode.FULL_SHIZUKU -> "Shizuku · Off"
+        mode == AccessMode.FULL_SHIZUKU && shizukuReady -> "Full · Ready"
+        mode == AccessMode.FULL_SHIZUKU -> "Full · Off"
         else -> "Normal"
     }
     val tint = when {

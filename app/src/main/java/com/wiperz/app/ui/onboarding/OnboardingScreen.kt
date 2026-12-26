@@ -8,6 +8,7 @@ import android.os.Environment
 import android.provider.Settings
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,8 +18,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.res.painterResource
+import com.wiperz.app.R
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -78,7 +82,9 @@ fun OnboardingScreen(
     }
 
     Surface(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .systemBarsPadding(),
         color = MaterialTheme.colorScheme.background,
     ) {
         AnimatedContent(targetState = step, label = "onboarding_step") { current ->
@@ -167,14 +173,14 @@ private fun WelcomeStep(onContinue: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Surface(
                 shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.size(68.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.size(76.dp),
             ) {
-                Icon(
-                    imageVector = WiperZIcons.Bolt,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.padding(18.dp),
+                Image(
+                    painter = painterResource(R.drawable.ic_launcher_foreground),
+                    contentDescription = "WiperZ icon",
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
             Text(
@@ -244,8 +250,8 @@ private fun AccessModePickerStep(
         )
 
         ModeOptionCard(
-            title = "Full (Shizuku)",
-            subtitle = "Unlocks deep control over both User & System apps and scoped folders via Shizuku or Sui.",
+            title = "Full Control",
+            subtitle = "Built-in Wireless Debugging (no extra app needed) or optional external Shizuku/Sui.",
             bullets = listOf(
                 "Everything in Normal mode",
                 "Browse & clean /Android/data & /Android/obb",
@@ -267,7 +273,7 @@ private fun AccessModePickerStep(
             shape = MaterialTheme.shapes.large,
         ) {
             Text(
-                if (selected == AccessMode.FULL_SHIZUKU) "Set up Full (Shizuku)" else "Set up Normal Mode",
+                if (selected == AccessMode.FULL_SHIZUKU) "Set up Full Control" else "Set up Normal Mode",
                 style = MaterialTheme.typography.labelLarge,
             )
         }

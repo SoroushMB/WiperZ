@@ -237,7 +237,7 @@ fun AppsScreen(
                 }
             }
 
-            item { Spacer(Modifier.height(150.dp)) }
+            item { Spacer(Modifier.height(96.dp)) }
         }
 
         if (mode == AccessMode.FULL_SHIZUKU && selectedPkgs.isNotEmpty()) {
@@ -245,7 +245,7 @@ fun AppsScreen(
             Surface(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(horizontal = 20.dp, vertical = 92.dp)
+                    .padding(horizontal = 20.dp, vertical = 14.dp)
                     .fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,

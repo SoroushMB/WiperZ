@@ -235,6 +235,7 @@ private fun WiperZRootShell(
                     )
                 }
                 composable("analyze") {
+                    LaunchedEffect(Unit) { if (dirSummary == null) vm.analyzePath(analyzePath) }
                     AnalyzeScreen(
                         currentPath = analyzePath,
                         dirSummary = dirSummary,

@@ -48,6 +48,25 @@ fn dir_size_quick(path: &Path, cancel: &Arc<CancelToken>) -> u64 {
     bytes
 }
 
+const STANDARD_EMPTY_DIRS: &[&str] = &[
+    "Android",
+    "data",
+    "obb",
+    "media",
+    "Download",
+    "Recordings",
+    "DCIM",
+    "Pictures",
+    "Movies",
+    "Music",
+    "Documents",
+    "Ringtones",
+    "Alarms",
+    "Notifications",
+    "Podcasts",
+    "Audiobooks",
+];
+
 fn is_empty_dir_safe(dir: &Path) -> bool {
     if is_protected_media_path(&dir.to_string_lossy()) {
         return false;
@@ -56,7 +75,7 @@ fn is_empty_dir_safe(dir: &Path) -> bool {
         .file_name()
         .map(|n| n.to_string_lossy().to_string())
         .unwrap_or_default();
-    if name.starts_with('.') || name == "Android" || name == "data" || name == "obb" {
+    if name.starts_with('.') || STANDARD_EMPTY_DIRS.contains(&name.as_str()) {
         return false;
     }
     match fs::read_dir(dir) {
@@ -271,6 +290,9 @@ mod tests {
         fs::create_dir_all(dir.path().join("DCIM/.thumbnails")).unwrap();
         fs::write(dir.path().join("DCIM/.thumbnails/t1"), vec![0u8; 200]).unwrap();
         fs::create_dir_all(dir.path().join("DCIM/Camera")).unwrap();
+        fs::create_dir_all(dir.path().join("Download")).unwrap();
+        fs::create_dir_all(dir.path().join("Recordings")).unwrap();
+        fs::create_dir_all(dir.path().join("Android/media")).unwrap();
         fs::create_dir_all(dir.path().join("random_empty")).unwrap();
         fs::write(dir.path().join("cache.tmp"), vec![0u8; 100]).unwrap();
         fs::create_dir_all(dir.path().join("Android/data/com.uninstalled.app")).unwrap();
@@ -298,6 +320,15 @@ mod tests {
         assert!(!candidates
             .iter()
             .any(|c| c.category == CleanupCategory::EmptyDirs && c.label == "Camera"));
+        assert!(!candidates
+            .iter()
+            .any(|c| c.category == CleanupCategory::EmptyDirs && c.label == "Download"));
+        assert!(!candidates
+            .iter()
+            .any(|c| c.category == CleanupCategory::EmptyDirs && c.label == "Recordings"));
+        assert!(!candidates
+            .iter()
+            .any(|c| c.category == CleanupCategory::EmptyDirs && c.label == "media"));
         assert!(candidates
             .iter()
             .any(|c| c.category == CleanupCategory::OrphanData));
