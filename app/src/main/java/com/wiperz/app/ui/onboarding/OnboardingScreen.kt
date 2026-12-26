@@ -6,7 +6,11 @@ import android.os.Build
 import android.os.Environment
 import android.provider.Settings
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.EaseInOut
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -50,6 +54,8 @@ import com.wiperz.app.theme.WiperZEmerald
 import com.wiperz.app.ui.components.ExpressiveOledCard
 import com.wiperz.app.ui.components.IconAction
 import com.wiperz.app.ui.components.InfoToggleIcon
+import com.wiperz.app.ui.components.WiperZAnimDurationMs
+import com.wiperz.app.ui.components.WiperZExpandable
 import com.wiperz.app.ui.components.WiperZIcons
 import com.wiperz.app.ui.components.WirelessDebuggingCard
 import uniffi.wiperz_core.AccessMode
@@ -89,7 +95,14 @@ fun OnboardingScreen(
             .systemBarsPadding(),
         color = MaterialTheme.colorScheme.background,
     ) {
-        AnimatedContent(targetState = step, label = "onboarding_step") { current ->
+        AnimatedContent(
+            targetState = step,
+            transitionSpec = {
+                val spec = tween<Float>(durationMillis = WiperZAnimDurationMs, easing = EaseInOut)
+                fadeIn(animationSpec = spec) togetherWith fadeOut(animationSpec = spec)
+            },
+            label = "onboarding_step",
+        ) { current ->
             when (current) {
                 0 -> WelcomeStep(onContinue = { step = 1 })
                 1 -> AccessModePickerStep(
@@ -151,7 +164,7 @@ fun OnboardingScreen(
                     onOpenShizukuRepo = {
                         runCatching {
                             context.startActivity(
-                                Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/")),
+                                Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/RikkaApps/Shizuku/releases/latest")),
                             )
                         }
                     },
@@ -198,7 +211,7 @@ private fun WelcomeStep(onContinue: () -> Unit) {
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            AnimatedVisibility(visible = showInfo) {
+            WiperZExpandable(visible = showInfo) {
                 ExpressiveOledCard {
                     Text(
                         "Open source (GPL-3.0) · Zero ads · Zero telemetry · Preview-first cleaning · Built for Android 17 · Embedded Google Sans Flex.",
@@ -325,7 +338,7 @@ private fun ModeOptionCard(
                     }
                 }
             }
-            AnimatedVisibility(visible = showInfo) {
+            WiperZExpandable(visible = showInfo) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     bullets.forEach { b ->
                         Text("• $b", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -433,18 +446,19 @@ private fun PermissionSetupStep(
                                 ready -> Icon(WiperZIcons.CheckCircle, contentDescription = "Connected", tint = WiperZEmerald)
                                 shizukuStatus == ShizukuStatus.NotInstalled -> IconAction(
                                     icon = WiperZIcons.Download,
-                                    label = "Get Shizuku",
+                                    label = "Download Shizuku",
                                     onClick = onOpenShizukuRepo,
                                     tonal = true,
                                 )
                                 else -> {
+                                    IconAction(icon = WiperZIcons.Download, label = "Download Shizuku", onClick = onOpenShizukuRepo)
                                     IconAction(icon = WiperZIcons.Refresh, label = "Check Shizuku", onClick = onRefreshShizuku)
                                     IconAction(icon = WiperZIcons.LockOpen, label = "Authorize Shizuku", onClick = onRequestShizuku, tonal = true)
                                 }
                             }
                         }
                     }
-                    AnimatedVisibility(visible = showShizukuInfo) {
+                    WiperZExpandable(visible = showShizukuInfo) {
                         Text(
                             "Optional alternative to built-in Wireless Debugging. If Shizuku or Sui is already running, WiperZ automatically routes privileged commands through it.",
                             style = MaterialTheme.typography.bodySmall,
@@ -532,7 +546,7 @@ private fun PermissionCard(
                     }
                 }
             }
-            AnimatedVisibility(visible = showInfo) {
+            WiperZExpandable(visible = showInfo) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         infoText,

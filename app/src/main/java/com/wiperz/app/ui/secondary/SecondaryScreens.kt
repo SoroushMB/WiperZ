@@ -2,10 +2,10 @@ package com.wiperz.app.ui.secondary
 
 import com.wiperz.app.ui.components.WiperZIcons
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,6 +47,7 @@ import com.wiperz.app.shizuku.ShizukuStatus
 import com.wiperz.app.ui.components.ExpressiveOledCard
 import com.wiperz.app.ui.components.IconAction
 import com.wiperz.app.ui.components.InfoToggleIcon
+import com.wiperz.app.ui.components.WiperZExpandable
 import com.wiperz.app.ui.components.WirelessDebuggingCard
 import java.text.DateFormat
 import java.util.Date
@@ -220,7 +221,7 @@ fun OptimizeScreen(
                         )
                     }
                 }
-                AnimatedVisibility(visible = showTrimInfo) {
+                WiperZExpandable(visible = showTrimInfo) {
                     Text(
                         if (mode == AccessMode.FULL_SHIZUKU && shizukuReady) {
                             "Runs `pm trim-caches` via Full Control to ask Android to release regenerable app caches."
@@ -250,7 +251,7 @@ fun OptimizeScreen(
                         filled = true,
                     )
                 }
-                AnimatedVisibility(visible = showDexInfo) {
+                WiperZExpandable(visible = showDexInfo) {
                     Text(
                         "Triggers `cmd package bg-dexopt-job` via Full Control to optimize compiled app profiles.",
                         style = MaterialTheme.typography.bodySmall,
@@ -412,6 +413,17 @@ fun SettingsScreen(
                         Text("External Shizuku: ${shizukuStatus.name}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (shizukuStatus != ShizukuStatus.Ready) {
                             Row {
+                                IconAction(
+                                    icon = WiperZIcons.Download,
+                                    label = "Download Shizuku",
+                                    onClick = {
+                                        runCatching {
+                                            context.startActivity(
+                                                Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/RikkaApps/Shizuku/releases/latest")),
+                                            )
+                                        }
+                                    },
+                                )
                                 IconAction(icon = WiperZIcons.Refresh, label = "Refresh Shizuku", onClick = onRefreshShizuku)
                                 IconAction(icon = WiperZIcons.LockOpen, label = "Authorize Shizuku", onClick = onRequestShizuku, tonal = true)
                             }
@@ -515,7 +527,7 @@ fun SettingsScreen(
                     }
                     InfoToggleIcon(expanded = showLicenses, onToggle = { showLicenses = !showLicenses }, label = "License text")
                 }
-                AnimatedVisibility(visible = showLicenses) {
+                WiperZExpandable(visible = showLicenses) {
                     val ofl = remember {
                         runCatching {
                             context.assets.open("licenses/OFL-GoogleSansFlex.txt").bufferedReader().readText()

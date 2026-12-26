@@ -1,5 +1,13 @@
 package com.wiperz.app.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.core.EaseInOut
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -223,4 +231,21 @@ fun IconAction(
             }
         }
     }
+}
+
+const val WiperZAnimDurationMs = 500
+
+@Composable
+fun WiperZExpandable(
+    visible: Boolean,
+    content: @Composable AnimatedVisibilityScope.() -> Unit,
+) {
+    val specFloat = tween<Float>(durationMillis = WiperZAnimDurationMs, easing = EaseInOut)
+    val specSize = tween<androidx.compose.ui.unit.IntSize>(durationMillis = WiperZAnimDurationMs, easing = EaseInOut)
+    AnimatedVisibility(
+        visible = visible,
+        enter = expandVertically(animationSpec = specSize) + fadeIn(animationSpec = specFloat),
+        exit = shrinkVertically(animationSpec = specSize) + fadeOut(animationSpec = specFloat),
+        content = content,
+    )
 }

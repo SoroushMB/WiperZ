@@ -7,7 +7,6 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -168,7 +167,7 @@ fun WirelessDebuggingCard(
                 }
             }
 
-            AnimatedVisibility(visible = showInfo) {
+            WiperZExpandable(visible = showInfo) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         "No separate Shizuku app and no split screen required:",
@@ -249,7 +248,7 @@ fun WirelessDebuggingCard(
                 }
 
                 // Manual Pair port + code fallback shown cleanly inside info toggle OR when a pair port is detected
-                AnimatedVisibility(visible = showInfo || adbState.pairingPort != null) {
+                WiperZExpandable(visible = showInfo || adbState.pairingPort != null) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,

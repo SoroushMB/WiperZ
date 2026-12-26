@@ -7,6 +7,12 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.EaseInOut
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -36,6 +42,7 @@ import com.wiperz.app.theme.WiperZTheme
 import com.wiperz.app.ui.analyze.AnalyzeScreen
 import com.wiperz.app.ui.apps.AppsScreen
 import com.wiperz.app.ui.clean.CleanScreen
+import com.wiperz.app.ui.components.WiperZAnimDurationMs
 import com.wiperz.app.ui.onboarding.OnboardingScreen
 import com.wiperz.app.ui.secondary.HistoryScreen
 import com.wiperz.app.ui.secondary.InstallersScreen
@@ -88,32 +95,41 @@ class MainActivity : FragmentActivity() {
                     }
                 }
 
-                if (!settings.onboardingCompleted) {
-                    OnboardingScreen(
-                        shizukuStatus = shizukuStatus,
-                        adbState = adbState,
-                        onRefreshShizuku = vm::refreshShizuku,
-                        onRequestShizuku = vm::requestShizukuPermission,
-                        onStartAdbDiscovery = vm::startAdbDiscovery,
-                        onStopAdbDiscovery = vm::stopAdbDiscovery,
-                        onPairAdb = vm::pairBuiltInAdb,
-                        onConnectAdb = vm::connectBuiltInAdb,
-                        onDisconnectAdb = vm::disconnectBuiltInAdb,
-                        onFinish = vm::completeOnboarding,
-                    )
-                } else {
-                    WiperZRootShell(
-                        vm = vm,
-                        banner = banner,
-                        shizukuReady = shizukuStatus == ShizukuStatus.Ready || adbState.connected,
-                        health = health,
-                        settings = settings,
-                        shizukuStatus = shizukuStatus,
-                        adbState = adbState,
-                        isBusy = isBusy,
-                        history = history,
-                        onRequestBiometric = requestBiometric,
-                    )
+                AnimatedContent(
+                    targetState = settings.onboardingCompleted,
+                    transitionSpec = {
+                        val spec = tween<Float>(durationMillis = WiperZAnimDurationMs, easing = EaseInOut)
+                        fadeIn(animationSpec = spec) togetherWith fadeOut(animationSpec = spec)
+                    },
+                    label = "root_onboarding_transition",
+                ) { completed ->
+                    if (!completed) {
+                        OnboardingScreen(
+                            shizukuStatus = shizukuStatus,
+                            adbState = adbState,
+                            onRefreshShizuku = vm::refreshShizuku,
+                            onRequestShizuku = vm::requestShizukuPermission,
+                            onStartAdbDiscovery = vm::startAdbDiscovery,
+                            onStopAdbDiscovery = vm::stopAdbDiscovery,
+                            onPairAdb = vm::pairBuiltInAdb,
+                            onConnectAdb = vm::connectBuiltInAdb,
+                            onDisconnectAdb = vm::disconnectBuiltInAdb,
+                            onFinish = vm::completeOnboarding,
+                        )
+                    } else {
+                        WiperZRootShell(
+                            vm = vm,
+                            banner = banner,
+                            shizukuReady = shizukuStatus == ShizukuStatus.Ready || adbState.connected,
+                            health = health,
+                            settings = settings,
+                            shizukuStatus = shizukuStatus,
+                            adbState = adbState,
+                            isBusy = isBusy,
+                            history = history,
+                            onRequestBiometric = requestBiometric,
+                        )
+                    }
                 }
             }
         }
@@ -198,7 +214,14 @@ private fun WiperZRootShell(
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            NavHost(navController = navController, startDestination = "status") {
+            NavHost(
+                navController = navController,
+                startDestination = "status",
+                enterTransition = { fadeIn(animationSpec = tween(WiperZAnimDurationMs, easing = EaseInOut)) },
+                exitTransition = { fadeOut(animationSpec = tween(WiperZAnimDurationMs, easing = EaseInOut)) },
+                popEnterTransition = { fadeIn(animationSpec = tween(WiperZAnimDurationMs, easing = EaseInOut)) },
+                popExitTransition = { fadeOut(animationSpec = tween(WiperZAnimDurationMs, easing = EaseInOut)) },
+            ) {
                 composable("status") {
                     StatusScreen(
                         health = health,

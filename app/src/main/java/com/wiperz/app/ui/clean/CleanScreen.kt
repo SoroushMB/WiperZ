@@ -1,7 +1,7 @@
 package com.wiperz.app.ui.clean
 
+import com.wiperz.app.ui.components.WiperZExpandable
 import com.wiperz.app.ui.components.WiperZIcons
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -119,7 +119,7 @@ fun CleanScreen(
                             }
                             Switch(checked = dryRun, onCheckedChange = onToggleDryRun)
                         }
-                        AnimatedVisibility(visible = showDryRunInfo) {
+                        WiperZExpandable(visible = showDryRunInfo) {
                             Text(
                                 "Inspect exact paths and guardrail skips before deleting anything. Dry-runs never modify files or History totals.",
                                 style = MaterialTheme.typography.bodySmall,

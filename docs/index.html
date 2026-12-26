@@ -452,6 +452,24 @@
     }
 
     .info-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: grid-template-rows 500ms ease-in-out, opacity 500ms ease-in-out, transform 500ms ease-in-out;
+    }
+
+    .info-drawer.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .info-drawer-inner {
+      overflow: hidden;
+    }
+
+    .info-drawer-content {
       background-color: var(--surface-low);
       border: 1px solid var(--outline-variant);
       border-radius: var(--radius-md);
@@ -463,11 +481,7 @@
       gap: var(--space-2);
     }
 
-    .info-drawer[hidden] {
-      display: none;
-    }
-
-    .info-drawer strong {
+    .info-drawer-content strong {
       color: var(--ink);
       font-weight: 600;
     }
@@ -973,7 +987,8 @@
       .asset-dl,
       .past-release-row,
       .copy-btn,
-      .doc-link {
+      .doc-link,
+      .info-drawer {
         transition: none;
       }
     }
@@ -1062,10 +1077,14 @@
             </div>
           </div>
 
-          <div id="dock-info-drawer" class="info-drawer" hidden>
-            <div><strong>arm64-v8a:</strong> Recommended for almost every modern Android phone.</div>
-            <div><strong>x86_64:</strong> Android emulators and x86_64 tablets or Chromebooks.</div>
-            <div><strong>universal:</strong> Bundles both architectures in a single APK.</div>
+          <div id="dock-info-drawer" class="info-drawer" aria-hidden="true">
+            <div class="info-drawer-inner">
+              <div class="info-drawer-content">
+                <div><strong>arm64-v8a:</strong> Recommended for almost every modern Android phone.</div>
+                <div><strong>x86_64:</strong> Android emulators and x86_64 tablets or Chromebooks.</div>
+                <div><strong>universal:</strong> Bundles both architectures in a single APK.</div>
+              </div>
+            </div>
           </div>
 
           <div id="dock-body">
@@ -1596,8 +1615,10 @@ cd core &amp;&amp; cargo test &amp;&amp; cd ..
 
       infoToggle.addEventListener("click", function () {
         var expanded = infoToggle.getAttribute("aria-expanded") === "true";
-        infoToggle.setAttribute("aria-expanded", String(!expanded));
-        infoDrawer.hidden = expanded;
+        var next = !expanded;
+        infoToggle.setAttribute("aria-expanded", String(next));
+        infoDrawer.classList.toggle("is-open", next);
+        infoDrawer.setAttribute("aria-hidden", String(!next));
       });
 
       refreshBtn.addEventListener("click", fetchReleases);
