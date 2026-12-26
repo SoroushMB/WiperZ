@@ -25,10 +25,28 @@ android {
         }
     }
 
+    val releaseKeystorePath = System.getenv("WIPERZ_KEYSTORE_PATH")
+    val releaseKeystoreFile = releaseKeystorePath?.let { file(it) }
+    val hasReleaseSigning = releaseKeystoreFile != null && releaseKeystoreFile.exists()
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseKeystoreFile
+                storePassword = System.getenv("WIPERZ_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("WIPERZ_KEY_ALIAS")
+                keyPassword = System.getenv("WIPERZ_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
