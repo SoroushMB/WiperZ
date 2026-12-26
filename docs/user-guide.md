@@ -20,20 +20,24 @@ When you sideload an APK directly (via browser, Files, or Downloads), Android's 
 
 > **Tip:** Installing WiperZ via `adb install` bypasses Restricted Settings automatically.
 
-## Setting Up Built-in Wireless Debugging (No Extra App Needed)
+## Setting Up Built-in Wireless Debugging (No Extra App or Split Screen Needed)
 
-WiperZ includes its own loopback Wireless Debugging client—you do **not** need to install Shizuku separately.
+WiperZ includes its own loopback Wireless Debugging client—you do **not** need Shizuku or split screen.
 
-1. **Connect to Wi-Fi** (Android will not enable Wireless debugging over mobile data alone).
-2. **Enable Developer options** *(if you don't see it yet)*: open **Settings → About phone** and tap **Build number** 7 times, then confirm your PIN.
-3. In **WiperZ** (Onboarding or **Settings → Built-in Wireless Debugging**), tap **Developer Options**.
-4. Scroll to **Wireless debugging** and flip the switch **ON**. If prompted *"Allow wireless debugging on this network?"*, check **Always allow on this network** and tap **Allow**.
-5. **Tap the text "Wireless debugging"** (not just the switch) to open its sub-screen.
-6. **Keep both apps visible with Split Screen** *(recommended)*: swipe up slightly, tap the app icon above Settings → **Split top**, and pick **WiperZ** on the bottom. Closing the pairing popup cancels the code and rotates the port.
-7. Under **IP address & Port** on the Wireless debugging screen, note the 5-digit number after the colon (`:`)—that is your **Connect port** (e.g., `192.168.1.42:37421` → `37421`).
-8. Tap **Pair device with pairing code** to show the 6-digit code and its **different** 5-digit **Pair port**.
-9. In WiperZ, check the auto-filled **Pair port** (or tap **Rescan Ports** / type it manually), enter the **6-digit code**, and tap **Pair This Device**.
-10. Once WiperZ says *Paired! Now tap Connect*, confirm the **Connect port** from step 7 and tap **Connect**.
+### Method 1: Pair via Notification (Recommended — No Split Screen)
+1. **Connect to Wi-Fi** (Wireless debugging requires Wi-Fi).
+2. **Enable Developer options** *(if hidden)*: **Settings → About phone → tap Build number 7 times**.
+3. In WiperZ (Onboarding or **Settings → Built-in Wireless Debugging**), tap **Pair via Notification (Recommended)**. Grant **Notifications** and (on Android 17+) **Local Network** when prompted.
+4. WiperZ posts a persistent **WiperZ Pairing** notification and opens **Developer options**.
+5. Flip **Wireless debugging ON** (check *Always allow on this network* if asked), then **tap the words "Wireless debugging"**.
+6. Tap **Pair device with pairing code**. **Leave the popup open.**
+7. Swipe down the **notification shade**, tap **Enter code** on the **WiperZ Pairing** notification, type the **6-digit code**, and hit **Send**.
+8. WiperZ pairs and **auto-connects** using the detected port!
+
+### Method 2: Manual Entry (Fallback)
+If mDNS auto-detection is blocked by your network:
+1. Note the 5-digit **Connect port** under **IP address & Port** on the Wireless debugging screen.
+2. Enter the **Pair port** + **6-digit code** in WiperZ, tap **Pair This Device**, then enter the **Connect port** and tap **Connect**.
 
 > **After a reboot:** You do **not** need to pair again—just turn **Wireless debugging** back ON, verify the new **Connect port**, and tap **Connect**.
 

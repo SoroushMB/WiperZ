@@ -1,5 +1,6 @@
 package com.wiperz.app.ui.components
 
+import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -7,6 +8,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import com.wiperz.app.shizuku.WirelessPairingService
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -61,6 +63,47 @@ fun WirelessDebuggingCard(
     ) { granted ->
         if (granted) onStartDiscovery()
     }
+    var pendingNotificationPairing by remember { mutableStateOf(false) }
+    val startPairingNotification: () -> Unit = {
+        WirelessPairingService.start(context)
+        runCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) }
+    }
+    val localNetForPairingLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { _ ->
+        pendingNotificationPairing = false
+        startPairingNotification()
+    }
+    val notifLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            if (Build.VERSION.SDK_INT >= 37 &&
+                ContextCompat.checkSelfPermission(context, localNetPermission) != PackageManager.PERMISSION_GRANTED
+            ) {
+                localNetForPairingLauncher.launch(localNetPermission)
+            } else {
+                startPairingNotification()
+            }
+        } else {
+            pendingNotificationPairing = false
+        }
+    }
+    val launchNotificationPairing: () -> Unit = {
+        pendingNotificationPairing = true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else if (Build.VERSION.SDK_INT >= 37 &&
+            ContextCompat.checkSelfPermission(context, localNetPermission) != PackageManager.PERMISSION_GRANTED
+        ) {
+            localNetForPairingLauncher.launch(localNetPermission)
+        } else {
+            pendingNotificationPairing = false
+            startPairingNotification()
+        }
+    }
     val triggerDiscovery = {
         if (Build.VERSION.SDK_INT >= 37 &&
             ContextCompat.checkSelfPermission(context, localNetPermission) != PackageManager.PERMISSION_GRANTED
@@ -82,7 +125,11 @@ fun WirelessDebuggingCard(
         if (!needsLocalNetPrompt) {
             onStartDiscovery()
         }
-        onDispose { onStopDiscovery() }
+        onDispose {
+            if (!WirelessPairingService.isRunning) {
+                onStopDiscovery()
+            }
+        }
     }
 
     ExpressiveOledCard(
@@ -116,43 +163,39 @@ fun WirelessDebuggingCard(
 
             if (!adbState.connected) {
                 Text(
-                    "Built right into WiperZ — no separate Shizuku app needed. Follow these steps once:",
+                    "No separate Shizuku app and no split screen needed! Tap below to pair straight from your notification shade:",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Button(
+                    onClick = launchNotificationPairing,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Pair via Notification", maxLines = 1)
+                }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "1. Turn on Wi-Fi (Wireless debugging won't start on mobile data).",
+                        "1. Turn on Wi-Fi. (If Developer options is hidden: Settings → About phone → tap Build number 7 times.)",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        "2. Unlock Developer options (only if hidden): Settings → About phone → tap Build number 7 times.",
+                        "2. Tap \"Pair via Notification\" above — WiperZ keeps listening and opens Developer options for you.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        "3. Tap Developer Options below → toggle Wireless debugging ON (allow this network).",
+                        "3. Toggle Wireless debugging ON, then tap the words \"Wireless debugging\" (not just the switch).",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        "4. Tap the words \"Wireless debugging\" (not just the switch) to open its settings screen.",
+                        "4. Tap \"Pair device with pairing code\" — keep that popup open, swipe down the notification shade, tap \"Enter code\" on the WiperZ notification, type the 6 digits, and hit Send.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        "5. Put Settings and WiperZ in Split Screen so the pairing popup stays open (closing it cancels the code and changes the port).",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        "6. Tap \"Pair device with pairing code\", enter its 5-digit Pair port + 6-digit code below, and tap Pair This Device. (Ports auto-fill when mDNS works; tap Rescan Ports if needed.)",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        "7. Enter the separate 5-digit Connect port shown under \"IP address & Port\" on the Wireless debugging screen, then tap Connect. After a reboot, just re-enable Wireless debugging and tap Connect.",
+                        "5. WiperZ pairs and auto-connects! After a reboot, just re-enable Wireless debugging and tap Connect below.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
